@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SNAP KIT（スナップ・キット）公式ポータル ｜ 画像・音声・QR・ワンタップコピー</title>
+<meta name="description" content="画像加工・動画からの音声抽出(WAV)・QRコード生成・ワンタップコピーの4つの便利ツールをこれ1つに凝縮！外部通信ゼロ（ブラウザ内完結）・広告ゼロ・完全無料・登録不要の万能スナップツール。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SNAP KIT（スナップ・キット）公式紹介サイト">
+<meta property="og:description" content="画像・音声抽出・QR生成・ワンタップコピーがこれ1つで完結！外部送信ゼロで安心・爆速の無料Webツール。">
+<meta name="theme-color" content="#0284c7">
+<link rel="icon" type="image/png" href="snap-kit-icon-B-1024x1024.png">
+<link rel="apple-touch-icon" href="snap-kit-icon-B-1024x1024.png">
+<style>
+  :root {
+    --bg-sky: #e0f2fe;
+    --bg-mint: #f0fdfa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --ink-sub: #475569;
+    --sky: #0ea5e9;
+    --sky-dark: #0369a1;
+    --emerald: #10b981;
+    --emerald-dark: #047857;
+    --indigo: #4f46e5;
+    --amber: #f59e0b;
+    --font-sans: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    line-height: 1.65;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.22), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.18), transparent 42%),
+      linear-gradient(175deg, var(--bg-sky) 0%, var(--bg-mint) 55%, #f8fafc 100%);
+    background-attachment: fixed;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 🌟 ナビバー */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.9);
+    border-bottom: 3px solid #bae6fd;
+  }
+
+  .nav-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+
+  .btn-back-portal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #e0f2fe;
+    border: 2px solid #7dd3fc;
+    color: #0369a1;
+    text-decoration: none;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 900;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .btn-back-portal:hover { background: #bae6fd; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 1.05rem;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+    object-fit: cover;
+  }
+
+  .brand-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #0369a1;
+  }
+
+  .brand-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #0284c7, #10b981);
+    color: #fff;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 900;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--ink-sub);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+  .nav-links a:hover { color: #0284c7; }
+
+  .btn-nav-play {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #fff !important;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 900 !important;
+    border: 2px solid #075985;
+    box-shadow: 0 3px 0 #075985;
+    text-decoration: none;
+  }
+
+  .mobile-quick-nav {
+    display: none;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 20px 10px;
+    border-top: 1px solid #e0f2fe;
+    scrollbar-width: none;
+  }
+  .mobile-quick-nav::-webkit-scrollbar { display: none; }
+  .mobile-quick-nav a {
+    flex-shrink: 0;
+    background: #f0f9ff;
+    border: 2px solid #bae6fd;
+    color: #0369a1;
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 900;
+  }
+
+  /* 🚀 ヒーロー */
+  .hero { padding: 52px 0 60px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 2.5px solid #38bdf8;
+    color: #0369a1;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 0 #bae6fd;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 4.4vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 18px;
+    color: #0f172a;
+  }
+
+  .hero h1 .hl {
+    background: linear-gradient(135deg, #0284c7, #10b981);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    font-size: 1rem;
+    color: var(--ink-sub);
+    font-weight: 700;
+    margin-bottom: 26px;
+    max-width: 560px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 14px 28px;
+    border-radius: 16px;
+    border: 2.5px solid #075985;
+    box-shadow: 0 5px 0 #075985;
+    transition: transform 0.12s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 2.5px solid #7dd3fc;
+    box-shadow: 0 5px 0 #bae6fd;
+    color: #0369a1;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 0.96rem;
+    padding: 14px 22px;
+    border-radius: 16px;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: #ffffff;
+    border: 3px solid #bae6fd;
+    box-shadow: 0 6px 0 #bae6fd;
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .stat-item strong { display: block; font-size: 1.22rem; font-weight: 900; color: #0284c7; }
+  .stat-item span { font-size: 0.72rem; color: var(--ink-sub); font-weight: 800; }
+
+  .hero-visual-card {
+    background: #ffffff;
+    border: 3.5px solid #38bdf8;
+    box-shadow: 0 10px 0 #7dd3fc, 0 22px 45px rgba(15, 23, 42, 0.1);
+    border-radius: 28px;
+    padding: 28px;
+    text-align: center;
+  }
+
+  .hero-icon-big {
+    width: 148px;
+    height: 148px;
+    border-radius: 34px;
+    box-shadow: 0 14px 32px rgba(14, 165, 233, 0.28);
+    margin: 0 auto 18px;
+    display: block;
+  }
+
+  .hero-mini-pills {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .mini-pill {
+    background: #e0f2fe;
+    border: 1.5px solid #7dd3fc;
+    color: #0369a1;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 900;
+  }
+
+  /* 共通セクション */
+  .section-wrap { padding: 52px 0; }
+  .section-head { text-align: center; margin-bottom: 32px; }
+  .section-badge {
+    display: inline-block;
+    background: #0284c7;
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 900;
+    padding: 4px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .section-title { font-size: clamp(1.5rem, 3.2vw, 2.15rem); font-weight: 900; margin-bottom: 10px; color: #0f172a; }
+  .section-desc { color: var(--ink-sub); font-size: 0.94rem; font-weight: 700; max-width: 680px; margin: 0 auto; }
+
+  /* 🧰 4大ツール */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .tool-card {
+    background: #ffffff;
+    border: 3px solid #bae6fd;
+    box-shadow: 0 7px 0 #bae6fd;
+    border-radius: 22px;
+    padding: 24px;
+  }
+  .tool-card.img-t { border-color: #10b981; box-shadow: 0 7px 0 #a7f3d0; }
+  .tool-card.aud-t { border-color: #f59e0b; box-shadow: 0 7px 0 #fde68a; }
+  .tool-card.qr-t  { border-color: #0ea5e9; box-shadow: 0 7px 0 #bae6fd; }
+  .tool-card.cpy-t { border-color: #6366f1; box-shadow: 0 7px 0 #c7d2fe; }
+
+  .tool-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .img-t .tool-badge { background: linear-gradient(135deg, #0d9488, #10b981); }
+  .aud-t .tool-badge { background: linear-gradient(135deg, #d97706, #f59e0b); }
+  .qr-t  .tool-badge { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+  .cpy-t .tool-badge { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+
+  .tool-card h3 { font-size: 1.15rem; font-weight: 900; margin-bottom: 8px; color: #0f172a; }
+  .tool-card p { font-size: 0.86rem; font-weight: 700; color: var(--ink-sub); }
+
+  /* 🛡️ 安心設計 */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .feat-card {
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    box-shadow: 0 6px 0 #cbd5e1;
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .feat-card h4 { font-size: 1.02rem; font-weight: 900; margin-bottom: 6px; color: #0369a1; }
+  .feat-card p { font-size: 0.85rem; font-weight: 700; color: var(--ink-sub); }
+
+  /* ❓ FAQ */
+  .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .faq-item {
+    background: #ffffff;
+    border: 3px solid #bae6fd;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .faq-q {
+    padding: 16px 20px;
+    font-weight: 900;
+    font-size: 0.96rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .faq-a {
+    display: none;
+    padding: 0 20px 16px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink-sub);
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* 🏁 下部CTA */
+  .cta-box {
+    background: linear-gradient(135deg, #0284c7, #0d9488);
+    border: 4px solid #075985;
+    box-shadow: 0 10px 0 #075985;
+    border-radius: 26px;
+    padding: 40px 24px;
+    text-align: center;
+    color: #fff;
+  }
+  .cta-box h2 { font-size: 1.7rem; font-weight: 900; margin-bottom: 10px; }
+  .cta-box p { color: #e0f2fe; font-size: 0.94rem; font-weight: 700; margin-bottom: 22px; }
+  .cta-btn-white {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    color: #0369a1;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 14px 28px;
+    border-radius: 16px;
+    border: 2.5px solid #bae6fd;
+    box-shadow: 0 5px 0 #bae6fd;
+  }
+
+  .footer {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 36px 20px;
+    text-align: center;
+    margin-top: 40px;
+    border-top: 4px solid #38bdf8;
+    font-size: 0.82rem;
+  }
+  .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin: 12px 0; }
+  .footer-links a { color: #93c5fd; text-decoration: none; font-weight: 800; }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .mobile-quick-nav { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a href="#" onclick="openLogicaPortal(); return false;" class="btn-back-portal">🏠 ポータルへ</a>
+      <a href="#" class="brand">
+        <img id="navSnapIcon" class="brand-icon" src="snap-kit-icon-B-1024x1024.png" onerror="this.onerror=null;this.src=createSnapKitIconDataUrl();" alt="SNAP KIT">
+        <span class="brand-text">SNAP KIT <span class="brand-badge">Ver 1.0</span></span>
+      </a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#tools">4つの機能</a></li>
+      <li><a href="#safety">外部送信ゼロ</a></li>
+      <li><a href="#faq">よくある質問</a></li>
+      <li><a href="index.html" class="btn-nav-play">⚡ 今すぐ使う</a></li>
+    </ul>
+  </div>
+  <nav class="mobile-quick-nav" aria-label="クイックナビ">
+    <a href="#tools">🧰 4つの機能</a>
+    <a href="#safety">🔒 外部送信ゼロ</a>
+    <a href="#faq">❓ FAQ</a>
+    <a href="index.html">⚡ 起動する</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 🚀 ヒーロー -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-eyebrow">⚡ 画像加工 × 音声抽出(WAV) × QR生成 × ワンタップコピー</div>
+        <h1>「ちょっとやりたい」を、<br><span class="hl">1秒で片付ける万能キット！</span></h1>
+        <p class="hero-desc">
+          画像の加工・動画からの音声抽出（WAV変換）・QRコード作成・よく使う文のワンタップコピーがこれ1つに！
+          <strong>外部通信ゼロ（すべて端末内処理）・広告ゼロ・完全無料</strong>でサクッと使えます。
+        </p>
+        <div class="hero-actions">
+          <a href="index.html" class="btn-primary">⚡ SNAP KIT を開く ➔</a>
+          <a href="#tools" class="btn-secondary">🧰 4つの機能を見る</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item"><strong>4機能</strong><span>1つに凝縮</span></div>
+          <div class="stat-item"><strong>送信0</strong><span>完全端末内処理</span></div>
+          <div class="stat-item"><strong>WAV</strong><span>動画から音声抽出</span></div>
+          <div class="stat-item"><strong>0円</strong><span>広告なし・登録不要</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual-card">
+        <img id="heroSnapIcon" class="hero-icon-big" src="snap-kit-icon-B-1024x1024.png" onerror="this.onerror=null;this.src=createSnapKitIconDataUrl();" alt="SNAP KIT アイコン">
+        <h2 style="font-size:1.3rem; font-weight:900; color:#0369a1;">SNAP KIT</h2>
+        <p style="font-size:0.86rem; color:var(--ink-sub); font-weight:700; margin-top:6px;">
+          わざわざ別々のサイトを探さなくても大丈夫。<br>毎日のちょっとした作業をスピード解決！
+        </p>
+        <div class="hero-mini-pills">
+          <span class="mini-pill">🆓 完全無料</span>
+          <span class="mini-pill">🔒 外部通信ゼロ</span>
+          <span class="mini-pill">🔑 引き継ぎ対応</span>
+          <span class="mini-pill">📱 PWA対応</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🧰 4大機能 -->
+  <section id="tools" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">4 TOOLS IN ONE</span>
+      <h2 class="section-title">これ1つで完結する 4つの便利機能</h2>
+      <p class="section-desc">タイトル画面から使いたいツールを選ぶだけ。迷わないシンプル操作です。</p>
+    </div>
+
+    <div class="tools-grid">
+      <div class="tool-card img-t">
+        <span class="tool-badge">🖼️ IMAGE TOOL</span>
+        <h3>🖼️ 画像加工</h3>
+        <p>サイズ変更・形式変換・軽量化などの画像処理をブラウザ内だけで完結！サーバーに画像をアップロードしないので安心です。</p>
+      </div>
+
+      <div class="tool-card aud-t">
+        <span class="tool-badge">🎵 AUDIO EXTRACT</span>
+        <h3>🎵 音声抽出（WAV変換）</h3>
+        <p>動画ファイルから音声トラックだけを抜き出して高音質WAVファイルとして保存！ちょっとしたBGM確認や素材づくりに便利。</p>
+      </div>
+
+      <div class="tool-card qr-t">
+        <span class="tool-badge">📱 QR GENERATOR</span>
+        <h3>📱 QRコード生成</h3>
+        <p>URLやテキストを入力するだけですぐにQRコードを生成！スマホ同士のリンク共有やメモの受け渡しにも活躍します。</p>
+      </div>
+
+      <div class="tool-card cpy-t">
+        <span class="tool-badge">📋 QUICK COPY</span>
+        <h3>📋 ワンタップコピー</h3>
+        <p>よく使う定型文・ハッシュタグ・メモを登録しておいて1タップで即コピー！引き継ぎコードでのデータ移行にも対応しています。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🔒 安心設計 -->
+  <section id="safety" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">SAFE &amp; PRIVATE</span>
+      <h2 class="section-title">外部通信ゼロの安心設計</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card"><h4>🔒 外部送信ゼロ（`connect-src 'none'`）</h4><p>画像も動画もテキストも、一切外部サーバーへ送信されず自分の端末内だけで処理されます。</p></div>
+      <div class="feat-card"><h4>🚫 広告ゼロ・怪しい誘導なし</h4><p>ツール系サイトにありがちな広告バナーやダウンロード誘導ボタンの罠は一切ありません。</p></div>
+      <div class="feat-card"><h4>🔑 引き継ぎコード完備</h4><p>ワンタップコピーに登録したアイテムをコードで書き出して別環境へ簡単に移せます。</p></div>
+      <div class="feat-card"><h4>📱 ホーム画面追加（PWA）</h4><p>iPhone Safari等でホーム画面に追加すれば、専用アイコン付きで1タップ起動できます。</p></div>
+    </div>
+  </section>
+
+  <!-- ❓ FAQ -->
+  <section id="faq" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">FAQ</span>
+      <h2 class="section-title">よくある質問</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Q. アップロードした画像や動画はどこかに保存されますか？</span><span>＋</span></div>
+        <div class="faq-a">A. いいえ、外部通信を遮断した設計（`connect-src 'none'`）のため、画像や動画はすべてお使いのブラウザ内のみで処理されます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Q. 完全無料・回数制限なしでずっと使えますか？</span><span>＋</span></div>
+        <div class="faq-a">A. はい！完全無料・広告ゼロ・回数制限なしで何度でもお使いいただけます。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🏁 CTA -->
+  <section class="container section-wrap">
+    <div class="cta-box">
+      <h2>画像も音声もQRも、今すぐサクッと処理しよう！</h2>
+      <p>完全無料・広告ゼロ・外部送信ゼロ。ブラウザから今すぐ『SNAP KIT』を使えます。</p>
+      <a href="index.html" class="cta-btn-white">⚡ SNAP KIT を起動する ➔</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div style="font-weight:900; color:#fff;">SNAP KIT ｜ 画像・音声・QR・ワンタップコピー</div>
+    <div class="footer-links">
+      <a href="#" onclick="openLogicaPortal(); return false;">🏠 ポータルへ戻る</a>
+      <a href="#tools">4つの機能</a>
+      <a href="#safety">外部送信ゼロ</a>
+      <a href="index.html">アプリを起動</a>
+    </div>
+    <div>&copy; 2026 LOGICA Project. All Rights Reserved.</div>
+  </div>
+</footer>
+
+<script>
+/* ⚡ SNAP KIT 公式アイコン生成（icon.html 案Bフォールバック） */
+function createSnapKitIconDataUrl() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.scale(0.5, 0.5);
+  const W = 1024, H = 1024, R = 224;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(R, 0); ctx.lineTo(W - R, 0); ctx.quadraticCurveTo(W, 0, W, R);
+  ctx.lineTo(W, H - R); ctx.quadraticCurveTo(W, H, W - R, H);
+  ctx.lineTo(R, H); ctx.quadraticCurveTo(0, H, 0, H - R);
+  ctx.lineTo(0, R); ctx.quadraticCurveTo(0, 0, R, 0);
+  ctx.closePath(); ctx.clip();
+
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0.0, '#0ea5e9'); bgGrad.addColorStop(0.55, '#0284c7'); bgGrad.addColorStop(1.0, '#10b981');
+  ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+
+  // 四隅スキャン枠
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.lineWidth = 28; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const m = 160, len = 110;
+  [[m, m + len, m, m, m + len, m], [W - m - len, m, W - m, m, W - m, m + len],
+   [m, H - m - len, m, H - m, m + len, H - m], [W - m - len, H - m, W - m, H - m, W - m, H - m - len]].forEach(pts => {
+    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); ctx.lineTo(pts[2], pts[3]); ctx.lineTo(pts[4], pts[5]); ctx.stroke();
+  });
+
+  // 中央QRカード
+  ctx.beginPath(); ctx.roundRect(242, 242, 540, 540, 68);
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+
+  // QRファインダー3つ
+  [[300, 300], [564, 300], [300, 564]].forEach(([fx, fy]) => {
+    ctx.beginPath(); ctx.roundRect(fx, fy, 160, 160, 28);
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 26; ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(fx + 46, fy + 46, 68, 68, 14);
+    ctx.fillStyle = '#0284c7'; ctx.fill();
+  });
+
+  // 右下稲妻バッジ
+  ctx.beginPath(); ctx.arc(765, 765, 118, 0, Math.PI * 2);
+  ctx.fillStyle = '#f59e0b'; ctx.fill();
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 14; ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(780, 695); ctx.lineTo(725, 772); ctx.lineTo(766, 772);
+  ctx.lineTo(748, 835); ctx.lineTo(808, 756); ctx.lineTo(766, 756); ctx.closePath();
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+
+  ctx.restore();
+  return c.toDataURL('image/png');
+}
+
+function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+
+function openLogicaPortal() {
+  const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  window.location.href = isLocal ? '../ロジカ・ポータル/index.html' : 'https://bio-labo.github.io/';
+}
+</script>
+</body>
+</html>

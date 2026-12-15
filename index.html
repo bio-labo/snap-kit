@@ -1,0 +1,3287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none';" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SNAP KIT" />
+  <title>SNAP KIT｜画像・音声・QR・ワンタップコピー</title>
+  <link rel="icon" type="image/png" href="snap-kit-icon-B-1024x1024.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="snap-kit-icon-B-1024x1024.png" />
+  <link rel="apple-touch-icon-precomposed" href="snap-kit-icon-B-1024x1024.png" />
+  <style>
+    :root {
+      --bg-top: #e0f2fe;
+      --bg-mid: #f0fdfa;
+      --bg-bot: #f8fafc;
+      --card: #ffffff;
+      --card-border: #bae6fd;
+      --card-shadow: #7dd3fc;
+      --ink: #0f172a;
+      --ink-sub: #475569;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --soft: #f1f5f9;
+      --sky: #0ea5e9;
+      --sky-dark: #0369a1;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --font-head: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", system-ui, sans-serif;
+      --font-body: "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(14, 165, 233, 0.22), transparent 40%),
+        radial-gradient(circle at 90% 15%, rgba(16, 185, 129, 0.18), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(99, 102, 241, 0.12), transparent 44%),
+        linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      line-height: 1.55;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bg-dots {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(14, 165, 233, 0.14) 2px, transparent 2px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* タイトル画面 */
+    .title-screen {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 26px 14px 36px;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .title-logo-box {
+      width: 98px;
+      height: 98px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      background: #0f172a;
+    }
+    .title-logo-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .title-logo-text {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: clamp(2rem, 6vw, 2.5rem);
+      letter-spacing: 0.05em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .title-catch {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink-sub);
+      margin: 6px 0 22px;
+    }
+
+    .title-menu {
+      display: grid;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .title-menu-btn {
+      width: 100%;
+      font-family: inherit;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 16px;
+      background: #ffffff;
+      border: 3px solid #bae6fd;
+      box-shadow: 0 5px 0 #7dd3fc, 0 10px 22px rgba(15, 23, 42, 0.06);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+      color: var(--ink);
+    }
+    .title-menu-btn > span:nth-child(2) {
+      flex: 1;
+      min-width: 0;
+    }
+    .title-menu-btn:hover { border-color: #0284c7; transform: translateY(-1px); }
+    .title-menu-btn:active { transform: translateY(2px); }
+
+    .title-menu-ico {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .title-menu-ico.img { background: linear-gradient(135deg, #0d9488, #10b981); }
+    .title-menu-ico.aud { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .title-menu-ico.qr { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+    .title-menu-ico.cpy { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+
+    .title-menu-main {
+      font-family: var(--font-head);
+      font-size: 1.06rem;
+      font-weight: 900;
+      display: block;
+    }
+    .title-menu-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      display: block;
+      margin-top: 2px;
+    }
+    .title-menu-arrow {
+      margin-left: auto;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    .title-sub-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* ヘッダー */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 3px solid #bae6fd;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      flex-shrink: 0;
+      background: #0f172a;
+    }
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .brand-title {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+      display: block;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* 立体ボタン */
+    .btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border-radius: 14px;
+      padding: 10px 15px;
+      min-height: 44px;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .btn:hover { filter: brightness(1.04); }
+    .btn:active { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 11px;
+    }
+
+    .btn-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border-color: var(--sky-dark);
+      box-shadow: 0 4px 0 var(--sky-dark);
+      color: #fff;
+    }
+
+    .btn-teal {
+      background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+      border-color: var(--teal-dark);
+      box-shadow: 0 4px 0 var(--teal-dark);
+      color: #fff;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      border-color: var(--emerald-dark);
+      box-shadow: 0 4px 0 var(--emerald-dark);
+      color: #fff;
+    }
+
+    .btn-indigo {
+      background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%);
+      border-color: var(--indigo-dark);
+      box-shadow: 0 4px 0 var(--indigo-dark);
+      color: #fff;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      border-color: var(--amber-dark);
+      box-shadow: 0 4px 0 var(--amber-dark);
+      color: #fff;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      border-color: var(--red-dark);
+      box-shadow: 0 4px 0 var(--red-dark);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1;
+      color: var(--ink);
+    }
+
+    /* メインタブバー */
+    .main-tabs-wrap {
+      margin: 14px 0 16px;
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 3px solid #bae6fd;
+      border-radius: 20px;
+      padding: 5px;
+      box-shadow: 0 5px 0 #bae6fd;
+    }
+
+    .tab-btn {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 4px;
+      min-height: 48px;
+      background: transparent;
+      color: var(--ink-sub);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn .tab-ico { font-size: 1.18rem; line-height: 1; }
+    .tab-btn .tab-lbl { font-size: 0.74rem; line-height: 1.15; }
+
+    .tab-btn.active[data-tab="image"] {
+      background: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.28);
+    }
+
+    .tab-btn.active[data-tab="audio"] {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.28);
+    }
+
+    .tab-btn.active[data-tab="qr"] {
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.28);
+    }
+
+    .tab-btn.active[data-tab="copy"] {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.28);
+    }
+
+    /* カード */
+    .card {
+      background: var(--card);
+      border: 3px solid var(--card-border);
+      box-shadow: 0 6px 0 var(--card-shadow), 0 14px 28px rgba(15, 23, 42, 0.06);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-family: var(--font-head);
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1.5px solid #bae6fd;
+    }
+
+    /* フォームパーツ */
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink-sub);
+      margin-bottom: 5px;
+    }
+
+    .inp, .select, .textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 44px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .inp:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--sky);
+      background: #ffffff;
+    }
+
+    .textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip-btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      min-height: 38px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .chip-btn:hover { border-color: var(--sky); }
+    .chip-btn.active {
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #fff;
+    }
+
+    /* アラート・警告 */
+    .notice {
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+    .notice-warn {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+    }
+    .notice-err {
+      background: #fee2e2;
+      border: 2px solid #ef4444;
+      color: #991b1b;
+    }
+    .notice-info {
+      background: #e0f2fe;
+      border: 2px solid #38bdf8;
+      color: #075985;
+    }
+
+    /* ===== タブ1：画像ツール ===== */
+    .drop-zone {
+      border: 3px dashed #38bdf8;
+      background: linear-gradient(180deg, #f0f9ff 0%, #ecfeff 100%);
+      border-radius: 18px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    }
+    .drop-zone.dragover {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      transform: scale(1.01);
+    }
+    .drop-zone-ico { font-size: 2.3rem; margin-bottom: 6px; }
+    .drop-zone-main {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .drop-zone-sub {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .checker-bg {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+
+    .preview-box {
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+      max-height: 300px;
+      overflow: hidden;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 270px;
+      object-fit: contain;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .stat-box.after {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+    .stat-lbl {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .stat-val {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+    .switch-row label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: #0284c7;
+      cursor: pointer;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: #0d9488;
+      height: 8px;
+      cursor: pointer;
+    }
+    .range-val {
+      min-width: 48px;
+      text-align: right;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: var(--teal-dark);
+    }
+
+    /* ===== タブ2：QRコード ===== */
+    .qr-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 18px;
+      min-height: 240px;
+    }
+    .qr-canvas-frame {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .qr-canvas-frame canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .color-inp {
+      width: 48px;
+      height: 44px;
+      padding: 3px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    /* ===== タブ3：ワンタップコピー ===== */
+    .copy-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .copy-search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .copy-search-row .inp { flex: 1 1 180px; }
+
+    .copy-card-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .snippet-card {
+      background: #ffffff;
+      border: 2.5px solid #c7d2fe;
+      box-shadow: 0 4px 0 #a5b4fc;
+      border-radius: 18px;
+      padding: 14px;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .snippet-card.fav {
+      border-color: #f59e0b;
+      box-shadow: 0 4px 0 #fcd34d;
+      background: #fffbeb;
+    }
+
+    /* タップでコピーする安全領域と編集操作領域を明確に分離 */
+    .snippet-tap-area {
+      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .snippet-card.fav .snippet-tap-area {
+      background: #fefce8;
+      border-color: #fde68a;
+    }
+    .snippet-tap-area:hover {
+      background: #eef2ff;
+      border-color: #6366f1;
+    }
+    .snippet-tap-area:active {
+      transform: scale(0.99);
+    }
+
+    .snippet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .snippet-title {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--ink);
+      word-break: break-word;
+    }
+    .snippet-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      white-space: nowrap;
+    }
+    .snippet-body {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-sub);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 110px;
+      overflow: hidden;
+    }
+    .snippet-tap-hint {
+      margin-top: 6px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--indigo);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .snippet-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .snippet-actions-left, .snippet-actions-right {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: #e2e8f0; }
+    .mini-btn.fav-on {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+    .mini-btn.danger {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    /* モーダル */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 3px solid #7dd3fc;
+      box-shadow: 0 10px 0 #0284c7, 0 24px 48px rgba(0, 0, 0, 0.35);
+      border-radius: 24px;
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      z-index: 200;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 0 6px;
+    }
+
+    .card-title, .title-menu-main {
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-lbl-sp { display: none; }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3, .stat-grid { grid-template-columns: 1fr; }
+      .brand-title { font-size: 1.02rem; }
+      .brand-sub { font-size: 0.68rem; }
+      .btn { font-size: 0.85rem; padding: 9px 12px; }
+      .btn-lbl-pc { display: none; }
+      .btn-lbl-sp { display: inline; font-size: 0.76rem; }
+      .topbar-inner { flex-wrap: nowrap; }
+      .topbar-actions { gap: 5px; }
+      .topbar-actions .btn-sm { padding: 6px 8px; }
+      .copy-search-row .select { flex: 1 1 100% !important; }
+      .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-dots"></div>
+
+  <!-- ==================== タイトル画面 ==================== -->
+  <section id="screenTitle" class="title-screen">
+    <div class="title-logo-box"><img src="snap-kit-icon-B-1024x1024.png" alt="SNAP KIT アイコン" /></div>
+    <h1 class="title-logo-text">SNAP KIT</h1>
+    <p class="title-catch">画像加工・音声抽出・QR作成・ワンタップコピーをこれ1つで</p>
+
+    <div class="title-menu">
+      <button type="button" class="title-menu-btn" data-start-tab="image">
+        <span class="title-menu-ico img">🖼️</span>
+        <span>
+          <span class="title-menu-main">画像ツール</span>
+          <span class="title-menu-sub">リサイズ・正方形切り抜き・回転反転・形式変換</span>
+        </span>
+        <span class="title-menu-arrow">➔</span>
+      </button>
+
+      <button type="button" class="title-menu-btn" data-start-tab="audio">
+        <span class="title-menu-ico aud">🎵</span>
+        <span>
+          <span class="title-menu-main">音声抽出</span>
+          <span class="title-menu-sub">端末内の動画や音声から音声だけを取り出してWAV保存</span>
+        </span>
+        <span class="title-menu-arrow">➔</span>
+      </button>
+
+      <button type="button" class="title-menu-btn" data-start-tab="qr">
+        <span class="title-menu-ico qr">📱</span>
+        <span>
+          <span class="title-menu-main">QRコード</span>
+          <span class="title-menu-sub">URLや文章から即生成・色変更・PNG / SVG保存</span>
+        </span>
+        <span class="title-menu-arrow">➔</span>
+      </button>
+
+      <button type="button" class="title-menu-btn" data-start-tab="copy">
+        <span class="title-menu-ico cpy">📋</span>
+        <span>
+          <span class="title-menu-main">ワンタップコピー</span>
+          <span class="title-menu-sub">よく使う定型文をカード登録してワンタップで即コピー</span>
+        </span>
+        <span class="title-menu-arrow">➔</span>
+      </button>
+    </div>
+
+    <div class="title-sub-actions">
+      <button type="button" id="btnTitleTransfer" class="btn btn-indigo btn-sm">🔑 引き継ぎ・バックアップ</button>
+      <button type="button" id="btnTitleReload" class="btn btn-ghost btn-sm">🔄 再読み込み</button>
+    </div>
+
+    <div class="footer-note" style="margin-top:20px;">
+      完全無料・広告ゼロ・ブラウザ内完結（外部サーバーへ送信しません）
+    </div>
+  </section>
+
+  <!-- ==================== 本編画面 ==================== -->
+  <div id="screenMain" class="hidden">
+  <!-- ヘッダー -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <button type="button" id="btnBackTitle" class="btn btn-ghost btn-sm" title="タイトル画面へ戻る">← 戻る</button>
+        <div class="brand-icon"><img src="snap-kit-icon-B-1024x1024.png" alt="SNAP KIT" /></div>
+        <div>
+          <div class="brand-title">SNAP KIT</div>
+          <span id="headerModeLabel" class="brand-sub">画像・音声・QR・ワンタップコピー</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btnOpenTransfer" class="btn btn-indigo btn-sm" title="引き継ぎコード・バックアップ">🔑<span class="btn-lbl-pc"> 引き継ぎ</span><span class="btn-lbl-sp"> 引継</span></button>
+        <button type="button" id="btnForceReload" class="btn btn-ghost btn-sm" title="最新状態に再読み込み">🔄<span class="btn-lbl-pc"> 再読み込み</span><span class="btn-lbl-sp"> 更新</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:16px;">
+
+    <!-- ==================== タブ1：画像ツール ==================== -->
+    <section id="panel-image" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">🖼️ 画像を読み込む</h2>
+          <span class="pill-badge">🔒 端末内のみで処理</span>
+        </div>
+
+        <div id="imgDropZone" class="drop-zone" tabindex="0" role="button" aria-label="画像を選択またはドロップ">
+          <div class="drop-zone-ico">📂</div>
+          <div class="drop-zone-main">ここをタップして画像を選択</div>
+          <div class="drop-zone-sub">ドラッグ＆ドロップ / Ctrl+V 貼り付け対応（PNG / JPG / WebP / GIF）</div>
+          <input type="file" id="imgFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" class="hidden" />
+        </div>
+
+        <div id="imgErrorBox" class="notice notice-err hidden"></div>
+
+        <div id="imgWorkspace" class="hidden" style="margin-top:16px;">
+          <div class="grid-2">
+            <div>
+              <div class="field-label">元の画像</div>
+              <div class="preview-box checker-bg">
+                <img id="imgOrigPreview" alt="元画像のプレビュー" />
+              </div>
+            </div>
+            <div>
+              <div class="field-label">加工後のプレビュー</div>
+              <div class="preview-box checker-bg">
+                <img id="imgOutPreview" alt="加工後のプレビュー" />
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-lbl">加工前（サイズ / 容量 / 形式）</div>
+              <div id="imgOrigStat" class="stat-val">-</div>
+            </div>
+            <div class="stat-box after">
+              <div class="stat-lbl">加工後（サイズ / 容量 / 変化）</div>
+              <div id="imgOutStat" class="stat-val">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="imgControlsCard" class="card hidden">
+        <div class="card-head">
+          <h2 class="card-title">⚙️ サイズ・変形・形式</h2>
+          <button type="button" id="btnImgReset" class="btn btn-ghost btn-sm">↺ 元に戻す</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="imgWidthInput">幅 (px)</label>
+            <input type="number" id="imgWidthInput" class="inp" min="1" max="8192" inputmode="numeric" />
+          </div>
+          <div>
+            <label class="field-label" for="imgHeightInput">高さ (px)</label>
+            <input type="number" id="imgHeightInput" class="inp" min="1" max="8192" inputmode="numeric" />
+          </div>
+        </div>
+
+        <div class="switch-row" style="margin-bottom:12px;">
+          <label for="imgKeepRatio">🔗 縦横比を固定する</label>
+          <input type="checkbox" id="imgKeepRatio" checked />
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div class="field-label">倍率で変更</div>
+          <div class="chip-row">
+            <button type="button" class="chip-btn" data-scale="0.25">25%</button>
+            <button type="button" class="chip-btn" data-scale="0.5">50%</button>
+            <button type="button" class="chip-btn" data-scale="0.75">75%</button>
+            <button type="button" class="chip-btn" data-scale="1">100%</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <div class="field-label">よく使うサイズプリセット</div>
+          <div class="chip-row">
+            <button type="button" class="chip-btn" data-preset="1024x1024">1024×1024</button>
+            <button type="button" class="chip-btn" data-preset="512x512">512×512</button>
+            <button type="button" class="chip-btn" data-preset="256x256">256×256</button>
+            <button type="button" class="chip-btn" data-preset="1920x1080">1920×1080</button>
+            <button type="button" class="chip-btn" data-preset="1280x720">1280×720</button>
+          </div>
+          <div style="font-size:0.74rem; font-weight:700; color:var(--muted); margin-top:6px;">
+            ※ 比率を崩さずアイコン化したい場合は、先に下の「正方形切り抜き」を押してからプリセットを選んでください。
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <div class="field-label">切り抜き・回転・反転</div>
+          <div class="chip-row">
+            <button type="button" id="btnImgSquare" class="chip-btn">⬜ 正方形切り抜き</button>
+            <button type="button" id="btnImgRotate" class="chip-btn">⤵️ 90度回転 (<span id="imgRotDeg">0</span>°)</button>
+            <button type="button" id="btnImgFlip" class="chip-btn">↔️ 左右反転</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="imgFormatSelect">出力形式</label>
+            <select id="imgFormatSelect" class="select">
+              <option value="image/png">PNG（透過維持・高画質）</option>
+              <option value="image/jpeg">JPG（軽量・写真向け）</option>
+              <option value="image/webp">WebP（高圧縮・Web向け）</option>
+            </select>
+          </div>
+          <div id="imgQualityWrap" class="hidden">
+            <label class="field-label" for="imgQualityRange">画質（JPG / WebP）</label>
+            <div class="range-wrap" style="min-height:44px;">
+              <input type="range" id="imgQualityRange" min="10" max="100" value="90" />
+              <span id="imgQualityVal" class="range-val">90%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="imgBgColorWrap" class="hidden" style="margin-bottom:14px;">
+          <div class="field-label">JPG変換時の背景色（透過部分の塗りつぶし）</div>
+          <div class="chip-row" style="align-items:center;">
+            <button type="button" class="chip-btn active" data-img-bg="#ffffff">⬜ 白</button>
+            <button type="button" class="chip-btn" data-img-bg="#000000">⬛ 黒</button>
+            <button type="button" class="chip-btn" data-img-bg="#f1f5f9">🩶 グレー</button>
+            <input type="color" id="imgBgColorPicker" class="color-inp" value="#ffffff" aria-label="背景色を自由に選択" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" id="btnImgDownload" class="btn btn-teal">⬇️ ダウンロード</button>
+          <button type="button" id="btnImgCopy" class="btn btn-sky">📋 画像をコピー</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ2：音声抽出（動画→WAV） ==================== -->
+    <section id="panel-audio" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">🎵 動画から音声を取り出す</h2>
+          <span class="pill-badge">🔒 端末内のみで変換</span>
+        </div>
+
+        <div id="audDropZone" class="drop-zone" tabindex="0" role="button" aria-label="動画または音声ファイルを選択">
+          <div class="drop-zone-ico">🎬</div>
+          <div class="drop-zone-main">ここをタップして動画・音声を選択</div>
+          <div class="drop-zone-sub">ドラッグ＆ドロップ対応（MP4 / WebM / M4A / MP3 等・最大100MB / 目安10分以内）</div>
+          <input type="file" id="audFileInput" accept="video/*,audio/*" class="hidden" />
+        </div>
+        <div style="font-size:0.75rem; font-weight:700; color:var(--muted); margin-top:8px; line-height:1.5;">
+          ※ 端末・ブラウザが対応している形式のみ変換できます（iPhoneの <code>.mov</code> や長時間動画は非対応・メモリ負荷が高くなる場合があります）。容量を抑えたい時は「モノラル化 ＋ 22.05 kHz」がおすすめです。
+        </div>
+
+        <div id="audStatusBox" class="notice notice-info hidden"></div>
+        <div id="audErrorBox" class="notice notice-err hidden"></div>
+
+        <div id="audWorkspace" class="hidden" style="margin-top:16px;">
+          <div class="stat-grid" style="margin-bottom:14px;">
+            <div class="stat-box">
+              <div class="stat-lbl">元のファイル（形式 / 容量 / 長さ）</div>
+              <div id="audOrigStat" class="stat-val">-</div>
+            </div>
+            <div class="stat-box after">
+              <div class="stat-lbl">抽出後の音声（WAV / 容量）</div>
+              <div id="audOutStat" class="stat-val">-</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div>
+              <label class="field-label" for="audChannelSelect">チャンネル</label>
+              <select id="audChannelSelect" class="select">
+                <option value="keep">元のまま（ステレオ維持）</option>
+                <option value="mono">モノラル化（容量半分・声向け）</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="audRateSelect">音質（サンプルレート）</label>
+              <select id="audRateSelect" class="select">
+                <option value="0">元のまま（高音質）</option>
+                <option value="44100">44.1 kHz（標準CD音質）</option>
+                <option value="22050">22.05 kHz（軽量サイズ）</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:16px; padding:12px; margin-bottom:14px;">
+            <div class="field-label" style="margin-bottom:6px;">🔊 抽出した音声の試聴</div>
+            <audio id="audPreviewPlayer" controls style="width:100%; height:44px;"></audio>
+          </div>
+
+          <button type="button" id="btnAudDownload" class="btn btn-amber" style="width:100%;">⬇️ WAV音声ファイルをダウンロード</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ3：QRコード ==================== -->
+    <section id="panel-qr" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">📱 QRコードを即生成</h2>
+          <span class="pill-badge">🔒 履歴保存なし</span>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <label class="field-label" for="qrTextInput" style="margin-bottom:0;">URL または 文章</label>
+            <span id="qrCharCount" style="font-size:0.78rem; font-weight:800; color:var(--muted);">0 文字</span>
+          </div>
+          <textarea id="qrTextInput" class="textarea" placeholder="https://example.com やテキストを入力・貼り付けすると即QRコードになります" style="min-height:88px;"></textarea>
+          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <button type="button" id="btnQrSample" class="btn btn-ghost btn-sm">✨ サンプルURLを入れる</button>
+            <button type="button" id="btnQrClear" class="btn btn-ghost btn-sm">✕ クリア</button>
+          </div>
+        </div>
+
+        <div id="qrLengthWarn" class="notice notice-warn hidden"></div>
+        <div id="qrContrastWarn" class="notice notice-warn hidden"></div>
+        <div id="qrMarginWarn" class="notice notice-warn hidden"></div>
+        <div id="qrErrorBox" class="notice notice-err hidden"></div>
+
+        <div class="qr-stage" style="margin-top:14px;">
+          <div id="qrPlaceholder" style="color:var(--muted); font-weight:800; font-size:0.9rem; text-align:center;">
+            上の欄にURLや文字を入力すると<br>ここにQRコードが表示されます
+          </div>
+          <div id="qrCanvasFrame" class="qr-canvas-frame hidden">
+            <canvas id="qrCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:14px;">
+          <button type="button" id="btnQrDlPng" class="btn btn-sky" disabled>⬇️ PNG保存</button>
+          <button type="button" id="btnQrDlSvg" class="btn btn-teal" disabled>⬇️ SVG保存</button>
+          <button type="button" id="btnQrCopy" class="btn btn-indigo" disabled>📋 画像コピー</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">🎨 QRコードの見た目・精度</h2>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="field-label" for="qrSizeSelect">出力サイズ</label>
+            <select id="qrSizeSelect" class="select">
+              <option value="200">200 × 200 px（小）</option>
+              <option value="320" selected>320 × 320 px（標準）</option>
+              <option value="480">480 × 480 px（大）</option>
+              <option value="640">640 × 640 px（高精細）</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="qrEcSelect">誤り訂正レベル</label>
+            <select id="qrEcSelect" class="select">
+              <option value="L">L（約7%復元・密度低め）</option>
+              <option value="M" selected>M（約15%復元・標準）</option>
+              <option value="Q">Q（約25%復元・強め）</option>
+              <option value="H">H（約30%復元・最強）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="field-label" for="qrMarginRange">余白 (<span id="qrMarginVal">4</span>)</label>
+            <div class="range-wrap" style="min-height:44px;">
+              <input type="range" id="qrMarginRange" min="0" max="6" value="4" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="qrFgColor">前景色（ドット）</label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="color" id="qrFgColor" class="color-inp" value="#0f172a" />
+              <span id="qrFgHex" style="font-size:0.82rem; font-weight:800;">#0f172a</span>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="qrBgColor">背景色</label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input type="color" id="qrBgColor" class="color-inp" value="#ffffff" />
+              <span id="qrBgHex" style="font-size:0.82rem; font-weight:800;">#ffffff</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== タブ3：ワンタップコピー ==================== -->
+    <section id="panel-copy" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">📋 ワンタップコピー</h2>
+          <button type="button" id="btnAddCard" class="btn btn-indigo btn-sm">＋ カードを追加</button>
+        </div>
+
+        <div class="copy-toolbar">
+          <div class="copy-search-row">
+            <input type="search" id="copySearchInput" class="inp" placeholder="🔍 タイトル・本文・カテゴリで検索..." />
+            <select id="copySortSelect" class="select" style="flex:0 1 170px;">
+              <option value="custom">手動順（お気に入り上）</option>
+              <option value="fav">お気に入り優先＋新着</option>
+              <option value="newest">新しい順</option>
+              <option value="title">タイトル順</option>
+            </select>
+          </div>
+          <div id="copyCategoryBar" class="chip-row"></div>
+        </div>
+      </div>
+
+      <div id="copyCardList" class="copy-card-list"></div>
+    </section>
+
+    <div class="footer-note">
+      SNAP KIT — すべての画像・音声・QR・文章データはブラウザ内だけで処理され、外部サーバーへ送信されません。
+    </div>
+  </main>
+  </div><!-- /#screenMain -->
+
+  <!-- ==================== モーダル：カード追加・編集 ==================== -->
+  <div id="modalCardEdit" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalCardTitle" class="modal-title">＋ 新しいコピーカード</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modalCardEdit">✕</button>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label class="field-label" for="cardTitleInput">タイトル</label>
+        <input type="text" id="cardTitleInput" class="inp" maxlength="60" placeholder="例：お礼の定型文、住所、よく使うタグ" />
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label class="field-label" for="cardCategoryInput">カテゴリ / タグ（任意）</label>
+        <input type="text" id="cardCategoryInput" class="inp" maxlength="24" placeholder="例：仕事、連絡、SNS、買い物" />
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <label class="field-label" for="cardBodyInput" style="margin-bottom:0;">コピーする本文</label>
+          <span id="cardBodyCount" style="font-size:0.78rem; font-weight:800; color:var(--muted);">0 文字</span>
+        </div>
+        <textarea id="cardBodyInput" class="textarea" maxlength="10000" placeholder="タップしたときにコピーされる文章を入力..."></textarea>
+      </div>
+
+      <div class="switch-row" style="margin-bottom:14px;">
+        <label for="cardFavInput">⭐ お気に入り固定（上部に表示）</label>
+        <input type="checkbox" id="cardFavInput" />
+      </div>
+
+      <div id="cardEditErr" class="notice notice-err hidden" style="margin-bottom:10px;"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-ghost" data-close-modal="modalCardEdit">キャンセル</button>
+        <button type="button" id="btnSaveCard" class="btn btn-indigo">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：削除・上書き確認 ==================== -->
+  <div id="modalConfirm" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:420px;">
+      <h3 id="confirmTitle" class="modal-title" style="margin-bottom:8px;">確認</h3>
+      <p id="confirmMessage" style="font-size:0.9rem; font-weight:700; color:var(--ink-sub); margin-bottom:16px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="btnConfirmCancel" class="btn btn-ghost">キャンセル</button>
+        <button type="button" id="btnConfirmOk" class="btn btn-red">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：引き継ぎコード＆JSONバックアップ ==================== -->
+  <div id="modalTransfer" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">🔑 引き継ぎコード ＆ 💾 バックアップ</h3>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modalTransfer">✕</button>
+      </div>
+
+      <p style="font-size:0.82rem; font-weight:700; color:var(--ink-sub); margin-bottom:10px;">
+        「ワンタップコピー」に登録したカードを、外部サーバーへ送信せずに別端末や別ブラウザへ引き継げます。
+      </p>
+      <div class="notice notice-warn" style="margin-top:0; margin-bottom:12px; font-size:0.78rem;">
+        ⚠️ 引き継ぎコードは暗号化されていません（登録内容を変換した文字列です）。住所やパスワード等が含まれる場合は他人に共有しないでください。
+      </div>
+
+      <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:16px; padding:14px; margin-bottom:14px;">
+        <div style="font-weight:900; font-size:0.92rem; margin-bottom:8px;">📤 引き継ぎコードを発行する</div>
+        <textarea id="transferCodeOut" class="textarea" readonly style="min-height:76px; font-size:0.8rem; font-family:monospace;"></textarea>
+        <button type="button" id="btnCopyTransferCode" class="btn btn-indigo btn-sm" style="width:100%; margin-top:8px;">📋 引き継ぎコードをコピー</button>
+      </div>
+
+      <div style="background:#f8fafc; border:2px solid #cbd5e1; border-radius:16px; padding:14px; margin-bottom:14px;">
+        <div style="font-weight:900; font-size:0.92rem; margin-bottom:8px;">📥 引き継ぎコードから復元する</div>
+        <textarea id="transferCodeIn" class="textarea" placeholder="SNAPKIT1:... の引き継ぎコードを貼り付け" style="min-height:76px; font-size:0.8rem; font-family:monospace;"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button type="button" id="btnImportCodeMerge" class="btn btn-teal btn-sm" style="flex:1;">＋ 追加して復元</button>
+          <button type="button" id="btnImportCodeReplace" class="btn btn-amber btn-sm" style="flex:1;">↺ 上書きして復元</button>
+        </div>
+      </div>
+
+      <div style="background:#f0fdf4; border:2px solid #86efac; border-radius:16px; padding:14px;">
+        <div style="font-weight:900; font-size:0.92rem; margin-bottom:8px;">💾 JSONファイルでバックアップ / 復元</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btnExportJson" class="btn btn-emerald btn-sm" style="flex:1;">⬇️ JSON書き出し</button>
+          <label class="btn btn-sky btn-sm" style="flex:1; cursor:pointer;">
+            📂 JSON読み込み
+            <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ============================================================================
+         0. 共通ユーティリティ・セキュリティヘルパー
+      ============================================================================ */
+      const $ = (id) => document.getElementById(id);
+      let toastTimer = null;
+      let confirmCallback = null;
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = String(msg);
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+      }
+
+      function safeJsonParse(str) {
+        if (typeof str !== "string") return null;
+        return JSON.parse(str, (k, v) => {
+          if (k === "__proto__" || k === "constructor" || k === "prototype") return undefined;
+          return v;
+        });
+      }
+
+      function makeId(prefix = "id") {
+        const bytes = new Uint8Array(6);
+        crypto.getRandomValues(bytes);
+        const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+        return `${prefix}_${Date.now().toString(36)}_${hex}`;
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes < 0) return "-";
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function openModal(id) { $(id).classList.remove("hidden"); }
+      function closeModal(id) { $(id).classList.add("hidden"); }
+
+      function openConfirm(title, message, onOk) {
+        $("confirmTitle").textContent = title;
+        $("confirmMessage").textContent = message;
+        confirmCallback = onOk;
+        openModal("modalConfirm");
+      }
+
+      async function copyPlainText(text, okMsg = "コピーしました") {
+        if (!text) return false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(okMsg);
+            return true;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast(okMsg);
+            return true;
+          }
+        } catch (_) {}
+        showToast("コピーに失敗しました");
+        return false;
+      }
+
+      /* 再読み込みボタン（他ツールのキャッシュに影響しないよう自ページのみ再読み込み） */
+      function forceReloadApp() {
+        try {
+          if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+            const u = new URL(window.location.href);
+            u.searchParams.set("_v", String(Date.now()));
+            window.location.replace(u.toString());
+            return;
+          }
+        } catch (_) {}
+        window.location.reload();
+      }
+
+      /* 画面・タブ切り替え */
+      function openMainScreen(tabName = "image") {
+        $("screenTitle").classList.add("hidden");
+        $("screenMain").classList.remove("hidden");
+        switchTab(tabName);
+        window.scrollTo(0, 0);
+      }
+
+      function backToTitleScreen() {
+        $("screenMain").classList.add("hidden");
+        $("screenTitle").classList.remove("hidden");
+        window.scrollTo(0, 0);
+      }
+
+      const MODE_LABELS = {
+        image: "🖼️ 画像ツール",
+        audio: "🎵 音声抽出",
+        qr: "📱 QRコード",
+        copy: "📋 ワンタップコピー"
+      };
+
+      function switchTab(tabName) {
+        const lbl = $("headerModeLabel");
+        if (lbl) lbl.textContent = MODE_LABELS[tabName] || "画像・音声・QR・ワンタップコピー";
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== `panel-${tabName}`);
+        });
+      }
+
+      /* ============================================================================
+         1. タブ1：画像ツール
+      ============================================================================ */
+      const MAX_IMG_BYTES = 30 * 1024 * 1024; // 30MB
+      const MAX_IMG_DIM = 8192;
+      const SUPPORTED_IMG_TYPES = new Set([
+        "image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp"
+      ]);
+
+      const imgState = {
+        fileName: "image",
+        origType: "",
+        origBytes: 0,
+        origWidth: 0,
+        origHeight: 0,
+        origUrl: "",
+        loadedImg: null,
+        width: 0,
+        height: 0,
+        keepRatio: true,
+        squareCrop: false,
+        rotateDeg: 0,
+        flipH: false,
+        outMime: "image/png",
+        quality: 90,
+        bgColor: "#ffffff",
+        outBlob: null,
+        outUrl: ""
+      };
+
+      function showImgError(msg) {
+        const box = $("imgErrorBox");
+        if (!msg) {
+          box.classList.add("hidden");
+          box.textContent = "";
+          return;
+        }
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+
+      function revokeImgUrl(key) {
+        if (imgState[key]) {
+          try { URL.revokeObjectURL(imgState[key]); } catch (_) {}
+          imgState[key] = "";
+        }
+      }
+
+      function handleImageFile(file) {
+        showImgError("");
+        if (!file) return;
+        if (!SUPPORTED_IMG_TYPES.has(file.type)) {
+          showImgError(`対応していないファイル形式です（${file.type || "不明"}）。PNG / JPG / WebP / GIF / BMP を選択してください。`);
+          return;
+        }
+        if (file.size > MAX_IMG_BYTES) {
+          showImgError(`ファイル容量が大きすぎます（${formatBytes(file.size)}）。30MB以下の画像をご利用ください。`);
+          return;
+        }
+
+        const url = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => {
+          if (im.naturalWidth < 1 || im.naturalHeight < 1) {
+            URL.revokeObjectURL(url);
+            showImgError("画像のサイズを読み取れませんでした。");
+            return;
+          }
+          if (im.naturalWidth > MAX_IMG_DIM || im.naturalHeight > MAX_IMG_DIM) {
+            URL.revokeObjectURL(url);
+            showImgError(`画像の解像度が大きすぎます（${im.naturalWidth}×${im.naturalHeight}）。${MAX_IMG_DIM}px以下の画像にしてください。`);
+            return;
+          }
+          revokeImgUrl("origUrl");
+          imgState.origUrl = url;
+          imgState.loadedImg = im;
+          imgState.fileName = (file.name || "image").replace(/\.[^.]+$/, "") || "image";
+          imgState.origType = file.type;
+          imgState.origBytes = file.size;
+          imgState.origWidth = im.naturalWidth;
+          imgState.origHeight = im.naturalHeight;
+
+          resetImageEdits(false);
+          $("imgOrigPreview").src = url;
+          $("imgWorkspace").classList.remove("hidden");
+          $("imgControlsCard").classList.remove("hidden");
+          renderProcessedImage();
+          showToast("画像を読み込みました");
+        };
+        im.onerror = () => {
+          URL.revokeObjectURL(url);
+          showImgError("画像を読み込めませんでした。ファイルが破損している可能性があります。");
+        };
+        im.src = url;
+      }
+
+      function getOrientedBaseDims() {
+        const isRot90 = imgState.rotateDeg % 180 !== 0;
+        let w = isRot90 ? imgState.origHeight : imgState.origWidth;
+        let h = isRot90 ? imgState.origWidth : imgState.origHeight;
+        if (imgState.squareCrop) {
+          const side = Math.min(w, h);
+          w = side;
+          h = side;
+        }
+        return { w, h };
+      }
+
+      function resetImageEdits(rerender = true) {
+        imgState.rotateDeg = 0;
+        imgState.flipH = false;
+        imgState.squareCrop = false;
+        imgState.keepRatio = true;
+        imgState.width = imgState.origWidth;
+        imgState.height = imgState.origHeight;
+        imgState.outMime = "image/png";
+        imgState.quality = 90;
+        imgState.bgColor = "#ffffff";
+
+        syncImgControlUI();
+        if (rerender && imgState.loadedImg) renderProcessedImage();
+      }
+
+      function syncImgControlUI() {
+        $("imgWidthInput").value = imgState.width || "";
+        $("imgHeightInput").value = imgState.height || "";
+        $("imgKeepRatio").checked = imgState.keepRatio;
+        $("btnImgSquare").classList.toggle("active", imgState.squareCrop);
+        $("imgRotDeg").textContent = String(imgState.rotateDeg);
+        $("btnImgFlip").classList.toggle("active", imgState.flipH);
+        $("imgFormatSelect").value = imgState.outMime;
+        $("imgQualityRange").value = String(imgState.quality);
+        $("imgQualityVal").textContent = `${imgState.quality}%`;
+
+        const needsQuality = imgState.outMime === "image/jpeg" || imgState.outMime === "image/webp";
+        $("imgQualityWrap").classList.toggle("hidden", !needsQuality);
+        $("imgBgColorWrap").classList.toggle("hidden", imgState.outMime !== "image/jpeg");
+        $("imgBgColorPicker").value = imgState.bgColor;
+      }
+
+      function renderProcessedImage() {
+        if (!imgState.loadedImg) return;
+        const outW = Math.max(1, Math.min(MAX_IMG_DIM, Math.round(Number(imgState.width) || 1)));
+        const outH = Math.max(1, Math.min(MAX_IMG_DIM, Math.round(Number(imgState.height) || 1)));
+        imgState.width = outW;
+        imgState.height = outH;
+
+        // 1. まず元画像を回転・反転したキャンバスを作る
+        const isRot90 = imgState.rotateDeg % 180 !== 0;
+        const rotW = isRot90 ? imgState.origHeight : imgState.origWidth;
+        const rotH = isRot90 ? imgState.origWidth : imgState.origHeight;
+
+        const stage = document.createElement("canvas");
+        stage.width = rotW;
+        stage.height = rotH;
+        const sctx = stage.getContext("2d");
+        sctx.save();
+        sctx.translate(rotW / 2, rotH / 2);
+        sctx.rotate((imgState.rotateDeg * Math.PI) / 180);
+        if (imgState.flipH) sctx.scale(-1, 1);
+        sctx.drawImage(imgState.loadedImg, -imgState.origWidth / 2, -imgState.origHeight / 2);
+        sctx.restore();
+
+        // 2. 正方形切り抜きがあれば中央を抽出
+        let sx = 0, sy = 0, sw = rotW, sh = rotH;
+        if (imgState.squareCrop) {
+          const side = Math.min(rotW, rotH);
+          sx = Math.floor((rotW - side) / 2);
+          sy = Math.floor((rotH - side) / 2);
+          sw = side;
+          sh = side;
+        }
+
+        // 3. 出力サイズへリサイズ描画
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const octx = outCanvas.getContext("2d");
+        if (imgState.outMime === "image/jpeg") {
+          octx.fillStyle = imgState.bgColor || "#ffffff";
+          octx.fillRect(0, 0, outW, outH);
+        }
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = "high";
+        octx.drawImage(stage, sx, sy, sw, sh, 0, 0, outW, outH);
+
+        const q = imgState.outMime === "image/png" ? undefined : imgState.quality / 100;
+        outCanvas.toBlob((blob) => {
+          if (!blob) {
+            showImgError("画像の変換に失敗しました。別の形式をお試しください。");
+            return;
+          }
+          revokeImgUrl("outUrl");
+          imgState.outBlob = blob;
+          imgState.outUrl = URL.createObjectURL(blob);
+          $("imgOutPreview").src = imgState.outUrl;
+
+          const origFmt = imgState.origType.replace("image/", "").toUpperCase();
+          const outFmt = imgState.outMime.replace("image/", "").toUpperCase().replace("JPEG", "JPG");
+          $("imgOrigStat").textContent = `${imgState.origWidth}×${imgState.origHeight}px / ${formatBytes(imgState.origBytes)} / ${origFmt}`;
+
+          const diffPct = imgState.origBytes > 0
+            ? Math.round(((blob.size - imgState.origBytes) / imgState.origBytes) * 100)
+            : 0;
+          const diffLabel = diffPct > 0 ? `+${diffPct}%` : `${diffPct}%`;
+          $("imgOutStat").textContent = `${outW}×${outH}px / ${formatBytes(blob.size)} (${outFmt}, ${diffLabel})`;
+        }, imgState.outMime, q);
+      }
+
+      async function copyImageBlobToClipboard(blob, fallbackCanvas = null) {
+        if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+          showToast("このブラウザは画像コピーに未対応です。ダウンロードをご利用ください");
+          return;
+        }
+        try {
+          let pngBlob = blob;
+          if (!pngBlob || pngBlob.type !== "image/png") {
+            const c = fallbackCanvas || await new Promise((resolve) => {
+              const im = new Image();
+              im.onload = () => {
+                const cv = document.createElement("canvas");
+                cv.width = im.naturalWidth;
+                cv.height = im.naturalHeight;
+                cv.getContext("2d").drawImage(im, 0, 0);
+                resolve(cv);
+              };
+              im.src = URL.createObjectURL(blob);
+            });
+            pngBlob = await new Promise((res) => c.toBlob(res, "image/png"));
+          }
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+          showToast("📋 画像をクリップボードにコピーしました");
+        } catch (e) {
+          showToast("画像コピーに失敗しました（HTTPS環境が必要な場合があります）");
+        }
+      }
+
+      /* ============================================================================
+         2. タブ2：動画・音声からWAV音声抽出
+      ============================================================================ */
+      const MAX_AUD_BYTES = 100 * 1024 * 1024; // 100MB
+      const audState = {
+        fileName: "audio",
+        origBytes: 0,
+        origType: "",
+        decodedBuffer: null,
+        outBlob: null,
+        outUrl: ""
+      };
+
+      function showAudError(msg) {
+        const box = $("audErrorBox");
+        if (!msg) {
+          box.classList.add("hidden");
+          box.textContent = "";
+          return;
+        }
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+
+      function showAudStatus(msg) {
+        const box = $("audStatusBox");
+        if (!msg) {
+          box.classList.add("hidden");
+          box.textContent = "";
+          return;
+        }
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+
+      function formatDuration(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const total = Math.floor(sec);
+        const m = Math.floor(total / 60);
+        const s = String(total % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function encodeAudioBufferToWav(buffer) {
+        const numCh = buffer.numberOfChannels;
+        const sampleRate = buffer.sampleRate;
+        const numFrames = buffer.length;
+        const dataBytes = numFrames * numCh * 2;
+        const ab = new ArrayBuffer(44 + dataBytes);
+        const view = new DataView(ab);
+
+        const writeStr = (off, s) => {
+          for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+        };
+
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + dataBytes, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, numCh, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * numCh * 2, true);
+        view.setUint16(32, numCh * 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, dataBytes, true);
+
+        const channels = [];
+        for (let ch = 0; ch < numCh; ch++) channels.push(buffer.getChannelData(ch));
+
+        let offset = 44;
+        for (let i = 0; i < numFrames; i++) {
+          for (let ch = 0; ch < numCh; ch++) {
+            let sample = channels[ch][i];
+            if (sample > 1) sample = 1;
+            else if (sample < -1) sample = -1;
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+            offset += 2;
+          }
+        }
+        return new Blob([ab], { type: "audio/wav" });
+      }
+
+      async function renderExtractedAudio() {
+        if (!audState.decodedBuffer) return;
+        showAudError("");
+        showAudStatus("⏳ 音声をWAV形式に変換しています...");
+        try {
+          const src = audState.decodedBuffer;
+          const wantMono = $("audChannelSelect").value === "mono";
+          const targetCh = wantMono ? 1 : Math.min(2, src.numberOfChannels);
+          const reqRate = Number($("audRateSelect").value) || 0;
+          const targetRate = reqRate > 0 ? reqRate : src.sampleRate;
+
+          let finalBuf = src;
+          if (targetCh !== src.numberOfChannels || targetRate !== src.sampleRate) {
+            const targetLen = Math.max(1, Math.ceil(src.duration * targetRate));
+            const offCtx = new OfflineAudioContext(targetCh, targetLen, targetRate);
+            const sourceNode = offCtx.createBufferSource();
+            sourceNode.buffer = src;
+            sourceNode.connect(offCtx.destination);
+            sourceNode.start(0);
+            finalBuf = await offCtx.startRendering();
+          }
+
+          const wavBlob = encodeAudioBufferToWav(finalBuf);
+          if (audState.outUrl) {
+            try { URL.revokeObjectURL(audState.outUrl); } catch (_) {}
+          }
+          audState.outBlob = wavBlob;
+          audState.outUrl = URL.createObjectURL(wavBlob);
+
+          $("audPreviewPlayer").src = audState.outUrl;
+          $("audOrigStat").textContent = `${audState.origType || "メディア"} / ${formatBytes(audState.origBytes)} / ${formatDuration(src.duration)}`;
+          $("audOutStat").textContent = `WAV (${finalBuf.numberOfChannels === 1 ? "モノラル" : "ステレオ"} ${Math.round(finalBuf.sampleRate / 100) / 10}kHz) / ${formatBytes(wavBlob.size)}`;
+          $("audWorkspace").classList.remove("hidden");
+          showAudStatus("");
+        } catch (e) {
+          showAudStatus("");
+          showAudError("音声の変換中にエラーが発生しました: " + (e.message || "不明なエラー"));
+        }
+      }
+
+      async function handleAudioSourceFile(file) {
+        showAudError("");
+        if (!file) return;
+        if (file.type && !file.type.startsWith("video/") && !file.type.startsWith("audio/")) {
+          showAudError(`対応していないファイル形式です（${file.type}）。動画または音声ファイルを選択してください。`);
+          return;
+        }
+        if (file.size > MAX_AUD_BYTES) {
+          showAudError(`ファイル容量が大きすぎます（${formatBytes(file.size)}）。100MB以下のファイルをご利用ください（長時間動画はブラウザの負荷が高くなります）。`);
+          return;
+        }
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          showAudError("このブラウザは音声デコード（Web Audio API）に対応していません。");
+          return;
+        }
+
+        showAudStatus("⏳ ファイルを読み込み、音声トラックを解析しています...");
+        let ctx = null;
+        try {
+          const ab = await file.arrayBuffer();
+          ctx = new AudioCtx();
+          const decoded = await ctx.decodeAudioData(ab);
+          if (!decoded || decoded.numberOfChannels < 1 || decoded.length < 1) {
+            throw new Error("音声トラックが見つかりませんでした。");
+          }
+          audState.fileName = (file.name || "audio").replace(/\.[^.]+$/, "") || "audio";
+          audState.origBytes = file.size;
+          audState.origType = file.type ? file.type.split("/")[1].toUpperCase() : "VIDEO";
+          audState.decodedBuffer = decoded;
+          await renderExtractedAudio();
+          showToast("🎵 音声を取り出しました！");
+        } catch (e) {
+          showAudStatus("");
+          $("audWorkspace").classList.add("hidden");
+          showAudError("音声を取り出せませんでした。音声トラックが含まれていないか、非対応のコーデックの可能性があります。");
+        } finally {
+          if (ctx && typeof ctx.close === "function") {
+            try { await ctx.close(); } catch (_) {}
+          }
+        }
+      }
+
+      /* ============================================================================
+         3. タブ3：完全オフラインQRコード生成エンジン (ISO/IEC 18004 Byte Mode)
+      ============================================================================ */
+      const QR_EC_LEVEL = { L: 1, M: 0, Q: 3, H: 2 };
+
+      // Version 1..20: [totalDataCodewords, ecPerBlock, blocksGroup1, dataPerBlock1, blocksGroup2, dataPerBlock2]
+      const QR_SPEC = {
+        L: [
+          null,
+          [19, 7, 1, 19, 0, 0], [34, 10, 1, 34, 0, 0], [55, 15, 1, 55, 0, 0], [80, 20, 1, 80, 0, 0],
+          [108, 26, 1, 108, 0, 0], [136, 18, 2, 68, 0, 0], [156, 20, 2, 78, 0, 0], [194, 24, 2, 97, 0, 0],
+          [232, 30, 2, 116, 0, 0], [274, 18, 2, 68, 2, 69], [324, 20, 4, 81, 0, 0], [370, 24, 2, 92, 2, 93],
+          [428, 26, 4, 107, 0, 0], [461, 30, 3, 115, 1, 116], [523, 22, 5, 87, 1, 88], [589, 24, 5, 98, 1, 99],
+          [647, 28, 1, 107, 5, 108], [721, 30, 5, 120, 1, 121], [795, 28, 3, 113, 4, 114], [861, 28, 3, 107, 5, 108]
+        ],
+        M: [
+          null,
+          [16, 10, 1, 16, 0, 0], [28, 16, 1, 28, 0, 0], [44, 26, 1, 44, 0, 0], [64, 18, 2, 32, 0, 0],
+          [86, 24, 2, 43, 0, 0], [108, 16, 4, 27, 0, 0], [124, 18, 4, 31, 0, 0], [154, 22, 2, 38, 2, 39],
+          [182, 22, 3, 36, 2, 37], [216, 26, 4, 43, 1, 44], [254, 30, 1, 50, 4, 51], [290, 22, 6, 36, 2, 37],
+          [334, 22, 8, 37, 1, 38], [365, 24, 4, 40, 5, 41], [415, 24, 5, 41, 5, 42], [453, 28, 7, 45, 3, 46],
+          [507, 28, 10, 46, 1, 47], [563, 26, 9, 43, 4, 44], [627, 26, 3, 44, 11, 45], [669, 26, 3, 41, 13, 42]
+        ],
+        Q: [
+          null,
+          [13, 13, 1, 13, 0, 0], [22, 22, 1, 22, 0, 0], [34, 18, 2, 17, 0, 0], [48, 26, 2, 24, 0, 0],
+          [62, 18, 2, 15, 2, 16], [76, 24, 4, 19, 0, 0], [88, 18, 2, 14, 4, 15], [110, 22, 4, 18, 2, 19],
+          [132, 20, 4, 16, 4, 17], [154, 24, 6, 19, 2, 20], [180, 28, 4, 22, 4, 23], [206, 26, 4, 20, 6, 21],
+          [244, 24, 8, 20, 4, 21], [261, 20, 11, 16, 5, 17], [295, 30, 5, 24, 7, 25], [325, 24, 15, 19, 2, 20],
+          [367, 28, 1, 22, 15, 23], [397, 28, 17, 22, 1, 23], [445, 26, 17, 21, 4, 22], [485, 30, 15, 24, 5, 25]
+        ],
+        H: [
+          null,
+          [9, 17, 1, 9, 0, 0], [16, 28, 1, 16, 0, 0], [26, 22, 2, 13, 0, 0], [36, 16, 4, 9, 0, 0],
+          [46, 22, 2, 11, 2, 12], [60, 28, 4, 15, 0, 0], [66, 26, 4, 13, 1, 14], [86, 26, 4, 14, 2, 15],
+          [100, 24, 4, 12, 4, 13], [122, 28, 6, 15, 2, 16], [140, 24, 3, 12, 8, 13], [158, 28, 7, 14, 4, 15],
+          [180, 22, 12, 11, 4, 12], [197, 24, 11, 12, 5, 13], [223, 24, 11, 12, 7, 13], [253, 30, 3, 15, 13, 16],
+          [283, 28, 2, 14, 17, 15], [313, 28, 2, 14, 19, 15], [341, 26, 9, 13, 16, 14], [385, 28, 15, 15, 10, 16]
+        ]
+      };
+
+      const ALIGN_POS = [
+        null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+        [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54],
+        [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70],
+        [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]
+      ];
+
+      const GF_EXP = new Uint8Array(512);
+      const GF_LOG = new Uint8Array(256);
+      (() => {
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          GF_EXP[i] = x;
+          GF_LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+      })();
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+      }
+
+      function rsGeneratorPoly(ecLen) {
+        let g = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(g.length + 1).fill(0);
+          const factor = GF_EXP[i];
+          for (let j = 0; j < g.length; j++) {
+            next[j] ^= g[j];
+            next[j + 1] ^= gfMul(g[j], factor);
+          }
+          g = next;
+        }
+        return g;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsGeneratorPoly(ecLen);
+        const res = new Array(data.length + ecLen).fill(0);
+        for (let i = 0; i < data.length; i++) res[i] = data[i];
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], coef);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      function encodeQrMatrix(text, ecKey = "M") {
+        const bytes = new TextEncoder().encode(text);
+        const specs = QR_SPEC[ecKey] || QR_SPEC.M;
+        let version = 0;
+        for (let v = 1; v <= 20; v++) {
+          const capBytes = specs[v][0];
+          const headerBits = 4 + (v <= 9 ? 8 : 16);
+          const neededBytes = Math.ceil((headerBits + bytes.length * 8) / 8);
+          if (neededBytes <= capBytes) {
+            version = v;
+            break;
+          }
+        }
+        if (!version) throw new Error("入力が長すぎるためQRコードに収まりません（文字数を減らしてください）");
+
+        const [totalData, ecPerBlock, g1Count, g1Len, g2Count, g2Len] = specs[version];
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, version <= 9 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+
+        const maxDataBits = totalData * 8;
+        const termLen = Math.min(4, maxDataBits - bits.length);
+        for (let i = 0; i < termLen; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCW = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+          dataCW.push(v);
+        }
+        let padToggle = 0;
+        while (dataCW.length < totalData) {
+          dataCW.push(padToggle === 0 ? 0xec : 0x11);
+          padToggle ^= 1;
+        }
+
+        const blocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (let i = 0; i < g1Count; i++) {
+          const blk = dataCW.slice(offset, offset + g1Len);
+          offset += g1Len;
+          blocks.push(blk);
+          ecBlocks.push(rsEncode(blk, ecPerBlock));
+        }
+        for (let i = 0; i < g2Count; i++) {
+          const blk = dataCW.slice(offset, offset + g2Len);
+          offset += g2Len;
+          blocks.push(blk);
+          ecBlocks.push(rsEncode(blk, ecPerBlock));
+        }
+
+        const interleaved = [];
+        const maxDataLen = Math.max(g1Len, g2Len);
+        for (let i = 0; i < maxDataLen; i++) {
+          for (const b of blocks) if (i < b.length) interleaved.push(b[i]);
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (const eb of ecBlocks) interleaved.push(eb[i]);
+        }
+
+        const size = version * 4 + 17;
+        const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const reserved = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, val) => {
+          mat[r][c] = val ? 1 : 0;
+          reserved[r][c] = 1;
+        };
+
+        const placeFinder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r, cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const in7 = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              setFunc(rr, cc, in7 && (onBorder || inCenter));
+            }
+          }
+        };
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        const aligns = ALIGN_POS[version] || [];
+        for (const r of aligns) {
+          for (const c of aligns) {
+            if (reserved[r][c]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dark = Math.max(Math.abs(dr), Math.abs(dc)) === 2 || (dr === 0 && dc === 0);
+                setFunc(r + dr, c + dc, dark);
+              }
+            }
+          }
+        }
+
+        // Format info placeholders + dark module
+        setFunc(4 * version + 9, 8, 1);
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) {
+            reserved[8][i] = 1;
+            reserved[i][8] = 1;
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          reserved[8][size - 1 - i] = 1;
+          reserved[size - 1 - i][8] = 1;
+        }
+
+        if (version >= 7) {
+          let vBits = version << 12;
+          let rem = vBits;
+          for (let i = 17; i >= 12; i--) {
+            if ((rem >>> i) & 1) rem ^= 0x1f25 << (i - 12);
+          }
+          const verCode = vBits | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = (verCode >>> i) & 1;
+            const a = Math.floor(i / 3);
+            const b = i % 3;
+            setFunc(a, size - 11 + b, bit);
+            setFunc(size - 11 + b, a, bit);
+          }
+        }
+
+        // Place data bits
+        const allBits = [];
+        for (const byte of interleaved) {
+          for (let i = 7; i >= 0; i--) allBits.push((byte >>> i) & 1);
+        }
+        let bitIdx = 0;
+        let dir = -1;
+        for (let c = size - 1; c > 0; c -= 2) {
+          if (c === 6) c--;
+          for (let step = 0; step < size; step++) {
+            const r = dir === -1 ? size - 1 - step : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const cc = c - dc;
+              if (!reserved[r][cc]) {
+                mat[r][cc] = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              }
+            }
+          }
+          dir = -dir;
+        }
+
+        const maskFns = [
+          (r, c) => (r + c) % 2 === 0,
+          (r, c) => r % 2 === 0,
+          (r, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+
+        const formatCode = (ecIdx, maskId) => {
+          const data = (ecIdx << 3) | maskId;
+          let rem = data << 10;
+          for (let i = 14; i >= 10; i--) {
+            if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+          }
+          return ((data << 10) | rem) ^ 0x5412;
+        };
+
+        const applyFormat = (grid, ecIdx, maskId) => {
+          const code = formatCode(ecIdx, maskId);
+          for (let i = 0; i <= 5; i++) grid[8][i] = (code >>> (14 - i)) & 1;
+          grid[8][7] = (code >>> 8) & 1;
+          grid[8][8] = (code >>> 7) & 1;
+          grid[7][8] = (code >>> 6) & 1;
+          for (let i = 9; i < 15; i++) grid[14 - i][8] = (code >>> (14 - i)) & 1;
+
+          for (let i = 0; i < 8; i++) grid[8][size - 1 - i] = (code >>> i) & 1;
+          for (let i = 0; i < 7; i++) grid[size - 1 - i][8] = (code >>> (14 - i)) & 1;
+        };
+
+        const calcPenalty = (grid) => {
+          let pen = 0;
+          for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+              if (grid[r][c] === grid[r][c - 1]) run++;
+              else {
+                if (run >= 5) pen += 3 + (run - 5);
+                run = 1;
+              }
+            }
+            if (run >= 5) pen += 3 + (run - 5);
+          }
+          for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+              if (grid[r][c] === grid[r - 1][c]) run++;
+              else {
+                if (run >= 5) pen += 3 + (run - 5);
+                run = 1;
+              }
+            }
+            if (run >= 5) pen += 3 + (run - 5);
+          }
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = grid[r][c];
+              if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) pen += 3;
+            }
+          }
+          const checkPat = (arr) => {
+            let cnt = 0;
+            for (let i = 0; i <= arr.length - 11; i++) {
+              const a = arr.slice(i, i + 11);
+              if (a.join("") === "10111010000" || a.join("") === "00001011101") cnt += 40;
+            }
+            return cnt;
+          };
+          for (let r = 0; r < size; r++) pen += checkPat(Array.from(grid[r]));
+          for (let c = 0; c < size; c++) {
+            const col = [];
+            for (let r = 0; r < size; r++) col.push(grid[r][c]);
+            pen += checkPat(col);
+          }
+          let dark = 0;
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (grid[r][c]) dark++;
+          const pct = (dark * 100) / (size * size);
+          pen += Math.floor(Math.abs(pct - 50) / 5) * 10;
+          return pen;
+        };
+
+        let bestGrid = null;
+        let bestScore = Infinity;
+        const ecIdx = QR_EC_LEVEL[ecKey] ?? 0;
+
+        for (let m = 0; m < 8; m++) {
+          const g = mat.map((row, r) => row.map((val, c) => (reserved[r][c] ? val : (maskFns[m](r, c) ? val ^ 1 : val))));
+          applyFormat(g, ecIdx, m);
+          const sc = calcPenalty(g);
+          if (sc < bestScore) {
+            bestScore = sc;
+            bestGrid = g;
+          }
+        }
+        return bestGrid;
+      }
+
+      /* 相対輝度・コントラスト比計算 */
+      function hexToRgb(hex) {
+        const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+        if (!m) return { r: 0, g: 0, b: 0 };
+        const n = parseInt(m[1], 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+      function relLuminance({ r, g, b }) {
+        const f = (v) => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      }
+      function contrastRatio(hex1, hex2) {
+        const l1 = relLuminance(hexToRgb(hex1));
+        const l2 = relLuminance(hexToRgb(hex2));
+        const hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+        return (hi + 0.05) / (lo + 0.05);
+      }
+
+      let currentQrMatrix = null;
+
+      function updateQrView() {
+        const text = $("qrTextInput").value;
+        const chars = Array.from(text).length;
+        const bytesLen = new TextEncoder().encode(text).length;
+        $("qrCharCount").textContent = `${chars} 文字 (${bytesLen} bytes)`;
+
+        const lenWarn = $("qrLengthWarn");
+        const conWarn = $("qrContrastWarn");
+        const marWarn = $("qrMarginWarn");
+        const errBox = $("qrErrorBox");
+        lenWarn.classList.add("hidden");
+        conWarn.classList.add("hidden");
+        marWarn.classList.add("hidden");
+        errBox.classList.add("hidden");
+
+        const marginVal = Number($("qrMarginRange").value) || 0;
+        $("qrMarginVal").textContent = String(marginVal);
+        if (marginVal <= 1) {
+          marWarn.textContent = "⚠️ 余白（クワイエットゾーン）が狭すぎます。周囲の背景と混ざってカメラで読み取りにくくなる場合があるため、余白 2〜4 を推奨します。";
+          marWarn.classList.remove("hidden");
+        }
+
+        const fg = $("qrFgColor").value;
+        const bg = $("qrBgColor").value;
+        $("qrFgHex").textContent = fg;
+        $("qrBgHex").textContent = bg;
+
+        const ratio = contrastRatio(fg, bg);
+        const fgLum = relLuminance(hexToRgb(fg));
+        const bgLum = relLuminance(hexToRgb(bg));
+        if (ratio < 3.5 || fgLum > bgLum) {
+          conWarn.textContent = fgLum > bgLum
+            ? "⚠️ 背景色より前景色が明るいため、カメラで読み取りにくくなる場合があります（濃いドット＋明るい背景がおすすめです）。"
+            : `⚠️ 前景色と背景色のコントラストが弱いです（比率 ${ratio.toFixed(1)}:1）。読み取りやすくするため色の差を大きくしてください。`;
+          conWarn.classList.remove("hidden");
+        }
+
+        if (chars > 400) {
+          lenWarn.textContent = "⚠️ 文字数が多めです。QRコードのドットが細かくなるため、誤り訂正レベルを低めにするか大きめサイズで出力してください。";
+          lenWarn.classList.remove("hidden");
+        }
+
+        if (!text.trim()) {
+          currentQrMatrix = null;
+          $("qrPlaceholder").classList.remove("hidden");
+          $("qrCanvasFrame").classList.add("hidden");
+          $("btnQrDlPng").disabled = true;
+          $("btnQrDlSvg").disabled = true;
+          $("btnQrCopy").disabled = true;
+          return;
+        }
+
+        try {
+          const ec = $("qrEcSelect").value;
+          const matrix = encodeQrMatrix(text, ec);
+          currentQrMatrix = matrix;
+
+          const pxSize = Number($("qrSizeSelect").value) || 320;
+          const margin = Number($("qrMarginRange").value) || 0;
+          $("qrMarginVal").textContent = String(margin);
+
+          const modules = matrix.length + margin * 2;
+          const canvas = $("qrCanvas");
+          canvas.width = pxSize;
+          canvas.height = pxSize;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, pxSize, pxSize);
+
+          const cell = pxSize / modules;
+          ctx.fillStyle = fg;
+          for (let r = 0; r < matrix.length; r++) {
+            for (let c = 0; c < matrix.length; c++) {
+              if (matrix[r][c]) {
+                const x = Math.round((c + margin) * cell);
+                const y = Math.round((r + margin) * cell);
+                const x2 = Math.round((c + margin + 1) * cell);
+                const y2 = Math.round((r + margin + 1) * cell);
+                ctx.fillRect(x, y, Math.max(1, x2 - x), Math.max(1, y2 - y));
+              }
+            }
+          }
+
+          $("qrPlaceholder").classList.add("hidden");
+          $("qrCanvasFrame").classList.remove("hidden");
+          $("btnQrDlPng").disabled = false;
+          $("btnQrDlSvg").disabled = false;
+          $("btnQrCopy").disabled = false;
+        } catch (e) {
+          currentQrMatrix = null;
+          errBox.textContent = e.message || "QRコードを生成できませんでした。";
+          errBox.classList.remove("hidden");
+          $("qrPlaceholder").classList.remove("hidden");
+          $("qrCanvasFrame").classList.add("hidden");
+          $("btnQrDlPng").disabled = true;
+          $("btnQrDlSvg").disabled = true;
+          $("btnQrCopy").disabled = true;
+        }
+      }
+
+      function buildQrSvgString() {
+        if (!currentQrMatrix) return "";
+        const margin = Number($("qrMarginRange").value) || 0;
+        const pxSize = Number($("qrSizeSelect").value) || 320;
+        const safeHex = (v, fb) => /^#[0-9a-fA-F]{6}$/.test(v) ? v : fb;
+        const fg = safeHex($("qrFgColor").value, "#0f172a");
+        const bg = safeHex($("qrBgColor").value, "#ffffff");
+        const total = currentQrMatrix.length + margin * 2;
+        const rects = [];
+        for (let r = 0; r < currentQrMatrix.length; r++) {
+          for (let c = 0; c < currentQrMatrix.length; c++) {
+            if (currentQrMatrix[r][c]) {
+              rects.push(`<rect x="${c + margin}" y="${r + margin}" width="1" height="1"/>`);
+            }
+          }
+        }
+        return [
+          `<?xml version="1.0" encoding="UTF-8"?>`,
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${pxSize}" height="${pxSize}" shape-rendering="crispEdges">`,
+          `<rect width="${total}" height="${total}" fill="${bg}"/>`,
+          `<g fill="${fg}">${rects.join("")}</g>`,
+          `</svg>`
+        ].join("");
+      }
+
+      /* ============================================================================
+         3. タブ3：ワンタップコピー ＋ 引き継ぎコード ＋ JSONバックアップ
+      ============================================================================ */
+      const STORAGE_CARDS_KEY = "snap_kit_cards_v1";
+
+      let cards = [];
+      let selectedCategory = "ALL";
+      let editingCardId = null;
+
+      function sanitizeCards(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        const seen = new Set();
+        const out = [];
+        for (const item of rawList.slice(0, 500)) {
+          if (!item || typeof item !== "object") continue;
+          const title = String(item.title || "").trim().slice(0, 60);
+          const body = String(item.body || "").slice(0, 10000);
+          if (!title && !body) continue;
+          let id = typeof item.id === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(item.id) ? item.id : makeId("card");
+          if (seen.has(id)) id = makeId("card");
+          seen.add(id);
+          out.push({
+            id,
+            title: title || "無題カード",
+            category: String(item.category || "").trim().slice(0, 24),
+            body,
+            fav: !!item.fav,
+            order: typeof item.order === "number" ? item.order : out.length,
+            createdAt: typeof item.createdAt === "number" ? item.createdAt : Date.now(),
+            updatedAt: typeof item.updatedAt === "number" ? item.updatedAt : Date.now()
+          });
+        }
+        return out;
+      }
+
+      function loadCards() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CARDS_KEY);
+          if (raw) {
+            cards = sanitizeCards(safeJsonParse(raw));
+            return;
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        cards = [];
+      }
+
+      function saveCards() {
+        localStorage.setItem(STORAGE_CARDS_KEY, JSON.stringify(cards));
+      }
+
+      function renderCategoryChips() {
+        const bar = $("copyCategoryBar");
+        bar.textContent = "";
+        const cats = new Set();
+        cards.forEach((c) => { if (c.category) cats.add(c.category); });
+
+        const makeChip = (val, label) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn" + (selectedCategory === val ? " active" : "");
+          btn.textContent = label;
+          btn.addEventListener("click", () => {
+            selectedCategory = val;
+            renderCopyView();
+          });
+          return btn;
+        };
+
+        bar.appendChild(makeChip("ALL", `すべて (${cards.length})`));
+        for (const cat of cats) {
+          const count = cards.filter((c) => c.category === cat).length;
+          bar.appendChild(makeChip(cat, `#${cat} (${count})`));
+        }
+        if (selectedCategory !== "ALL" && !cats.has(selectedCategory)) {
+          selectedCategory = "ALL";
+        }
+      }
+
+      function getFilteredSortedCards() {
+        const q = $("copySearchInput").value.trim().toLowerCase();
+        const sortMode = $("copySortSelect").value;
+
+        let list = cards.filter((c) => {
+          if (selectedCategory !== "ALL" && c.category !== selectedCategory) return false;
+          if (!q) return true;
+          return (
+            c.title.toLowerCase().includes(q) ||
+            c.body.toLowerCase().includes(q) ||
+            c.category.toLowerCase().includes(q)
+          );
+        });
+
+        list = list.slice().sort((a, b) => {
+          if (sortMode === "custom") {
+            if (a.fav !== b.fav) return a.fav ? -1 : 1;
+            return (a.order ?? 0) - (b.order ?? 0);
+          }
+          if (sortMode === "fav") {
+            if (a.fav !== b.fav) return a.fav ? -1 : 1;
+            return (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
+          }
+          if (sortMode === "newest") {
+            return (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
+          }
+          if (sortMode === "title") {
+            return a.title.localeCompare(b.title, "ja");
+          }
+          return 0;
+        });
+
+        return list;
+      }
+
+      function moveCardOrder(cardId, delta) {
+        const targetCard = cards.find((c) => c.id === cardId);
+        if (!targetCard) return;
+        const group = cards
+          .filter((c) => !!c.fav === !!targetCard.fav)
+          .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        const idx = group.findIndex((c) => c.id === cardId);
+        const swapIdx = idx + delta;
+        if (idx < 0 || swapIdx < 0 || swapIdx >= group.length) return;
+
+        const a = group[idx];
+        const b = group[swapIdx];
+        const tmpOrder = a.order ?? idx;
+        a.order = b.order ?? swapIdx;
+        b.order = tmpOrder;
+        if (a.order === b.order) {
+          a.order = swapIdx;
+          b.order = idx;
+        }
+        saveCards();
+        renderCopyView();
+      }
+
+      function renderCopyView() {
+        renderCategoryChips();
+        const listEl = $("copyCardList");
+        listEl.textContent = "";
+
+        const visible = getFilteredSortedCards();
+        if (visible.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "card";
+          empty.style.textAlign = "center";
+          empty.style.color = "var(--muted)";
+          empty.style.fontWeight = "800";
+          empty.textContent = cards.length === 0
+            ? "まだカードがありません。「＋ カードを追加」から登録してください。"
+            : "検索・絞り込み条件に一致するカードがありません。";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        const isCustomSort = $("copySortSelect").value === "custom";
+
+        visible.forEach((card) => {
+          const wrap = document.createElement("article");
+          wrap.className = "snippet-card" + (card.fav ? " fav" : "");
+
+          // 安全なタップコピー専用エリア
+          const tapArea = document.createElement("div");
+          tapArea.className = "snippet-tap-area";
+          tapArea.setAttribute("role", "button");
+          tapArea.setAttribute("tabindex", "0");
+          tapArea.setAttribute("aria-label", `${card.title} をコピー`);
+
+          const header = document.createElement("div");
+          header.className = "snippet-header";
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "snippet-title";
+          titleEl.textContent = (card.fav ? "⭐ " : "") + card.title;
+          header.appendChild(titleEl);
+
+          if (card.category) {
+            const tagEl = document.createElement("span");
+            tagEl.className = "snippet-tag";
+            tagEl.textContent = `#${card.category}`;
+            header.appendChild(tagEl);
+          }
+
+          const bodyEl = document.createElement("div");
+          bodyEl.className = "snippet-body";
+          bodyEl.textContent = card.body || "（本文なし）";
+
+          const hintEl = document.createElement("div");
+          hintEl.className = "snippet-tap-hint";
+          const tapSpan = document.createElement("span");
+          tapSpan.textContent = "👆 タップで即コピー";
+          const lenSpan = document.createElement("span");
+          lenSpan.textContent = `${Array.from(card.body || "").length} 文字`;
+          hintEl.append(tapSpan, lenSpan);
+
+          tapArea.append(header, bodyEl, hintEl);
+          tapArea.addEventListener("click", () => {
+            copyPlainText(card.body, "コピーしました");
+          });
+          tapArea.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              copyPlainText(card.body, "コピーしました");
+            }
+          });
+
+          // 誤操作防止のため明確に分離された編集バー
+          const actions = document.createElement("div");
+          actions.className = "snippet-actions";
+
+          const left = document.createElement("div");
+          left.className = "snippet-actions-left";
+
+          const favBtn = document.createElement("button");
+          favBtn.type = "button";
+          favBtn.className = "mini-btn" + (card.fav ? " fav-on" : "");
+          favBtn.textContent = card.fav ? "★ 固定中" : "☆ 固定";
+          favBtn.addEventListener("click", () => {
+            card.fav = !card.fav;
+            card.updatedAt = Date.now();
+            saveCards();
+            renderCopyView();
+            showToast(card.fav ? "⭐ お気に入りに固定しました" : "お気に入り固定を解除しました");
+          });
+          left.appendChild(favBtn);
+
+          if (isCustomSort) {
+            const upBtn = document.createElement("button");
+            upBtn.type = "button";
+            upBtn.className = "mini-btn";
+            upBtn.textContent = "↑";
+            upBtn.title = "上へ";
+            upBtn.addEventListener("click", () => moveCardOrder(card.id, -1));
+
+            const downBtn = document.createElement("button");
+            downBtn.type = "button";
+            downBtn.className = "mini-btn";
+            downBtn.textContent = "↓";
+            downBtn.title = "下へ";
+            downBtn.addEventListener("click", () => moveCardOrder(card.id, 1));
+            left.append(upBtn, downBtn);
+          }
+
+          const right = document.createElement("div");
+          right.className = "snippet-actions-right";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "mini-btn";
+          editBtn.textContent = "✏️ 編集";
+          editBtn.addEventListener("click", () => openCardModal(card));
+
+          const dupBtn = document.createElement("button");
+          dupBtn.type = "button";
+          dupBtn.className = "mini-btn";
+          dupBtn.textContent = "📄 複製";
+          dupBtn.addEventListener("click", () => {
+            const now = Date.now();
+            cards.push({
+              id: makeId("card"),
+              title: `${card.title} (コピー)`.slice(0, 60),
+              category: card.category,
+              body: card.body,
+              fav: false,
+              order: cards.length,
+              createdAt: now,
+              updatedAt: now
+            });
+            saveCards();
+            renderCopyView();
+            showToast("カードを複製しました");
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-btn danger";
+          delBtn.textContent = "🗑️ 削除";
+          delBtn.addEventListener("click", () => {
+            openConfirm(
+              "カードを削除しますか？",
+              `「${card.title}」を削除します。この操作は元に戻せません。`,
+              () => {
+                cards = cards.filter((c) => c.id !== card.id);
+                saveCards();
+                renderCopyView();
+                showToast("カードを削除しました");
+              }
+            );
+          });
+
+          right.append(editBtn, dupBtn, delBtn);
+          actions.append(left, right);
+          wrap.append(tapArea, actions);
+          listEl.appendChild(wrap);
+        });
+      }
+
+      function openCardModal(card = null) {
+        editingCardId = card ? card.id : null;
+        $("modalCardTitle").textContent = card ? "✏️ カードを編集" : "＋ 新しいコピーカード";
+        $("cardTitleInput").value = card ? card.title : "";
+        $("cardCategoryInput").value = card ? card.category : "";
+        $("cardBodyInput").value = card ? card.body : "";
+        $("cardFavInput").checked = card ? !!card.fav : false;
+        $("cardBodyCount").textContent = `${Array.from($("cardBodyInput").value).length} 文字`;
+        $("cardEditErr").classList.add("hidden");
+        openModal("modalCardEdit");
+        setTimeout(() => $("cardTitleInput").focus(), 40);
+      }
+
+      function saveCardFromModal() {
+        const title = $("cardTitleInput").value.trim().slice(0, 60);
+        const category = $("cardCategoryInput").value.trim().slice(0, 24);
+        const body = $("cardBodyInput").value.slice(0, 10000);
+        const fav = $("cardFavInput").checked;
+        const err = $("cardEditErr");
+
+        if (!title) {
+          err.textContent = "タイトルを入力してください。";
+          err.classList.remove("hidden");
+          return;
+        }
+        if (!body) {
+          err.textContent = "コピーする本文を入力してください。";
+          err.classList.remove("hidden");
+          return;
+        }
+
+        const now = Date.now();
+        if (editingCardId) {
+          const target = cards.find((c) => c.id === editingCardId);
+          if (target) {
+            target.title = title;
+            target.category = category;
+            target.body = body;
+            target.fav = fav;
+            target.updatedAt = now;
+          }
+        } else {
+          cards.push({
+            id: makeId("card"),
+            title,
+            category,
+            body,
+            fav,
+            order: cards.length,
+            createdAt: now,
+            updatedAt: now
+          });
+        }
+
+        saveCards();
+        closeModal("modalCardEdit");
+        renderCopyView();
+        showToast(editingCardId ? "カードを更新しました" : "カードを追加しました");
+      }
+
+      /* 引き継ぎコード生成・復元 (SNAPKIT1:<base64url>:<fnv1a>) */
+      function fnv1aHex(str) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(8, "0");
+      }
+
+      function encodeTransferCode(cardsList) {
+        const payload = JSON.stringify({
+          app: "SNAP_KIT",
+          v: 1,
+          cards: cardsList
+        });
+        const bytes = new TextEncoder().encode(payload);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        const chk = fnv1aHex(b64);
+        return `SNAPKIT1:${b64}:${chk}`;
+      }
+
+      function decodeTransferCode(codeStr) {
+        const trimmed = String(codeStr || "").trim();
+        const parts = trimmed.split(":");
+        if (parts.length !== 3 || parts[0] !== "SNAPKIT1") {
+          throw new Error("引き継ぎコードの形式が正しくありません（SNAPKIT1:... 形式）。");
+        }
+        const [, b64url, chk] = parts;
+        if (fnv1aHex(b64url) !== chk) {
+          throw new Error("引き継ぎコードが破損しているか、一部が欠けています。");
+        }
+        const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        const parsed = safeJsonParse(json);
+        if (!parsed || parsed.app !== "SNAP_KIT" || !Array.isArray(parsed.cards)) {
+          throw new Error("SNAP KIT の引き継ぎデータではありません。");
+        }
+        return sanitizeCards(parsed.cards);
+      }
+
+      function applyImportedCards(imported, mode) {
+        if (mode === "replace") {
+          cards = imported.map((c, i) => ({ ...c, order: i }));
+        } else {
+          const existingIds = new Set(cards.map((c) => c.id));
+          imported.forEach((c) => {
+            const nextId = existingIds.has(c.id) ? makeId("card") : c.id;
+            existingIds.add(nextId);
+            cards.push({ ...c, id: nextId, order: cards.length });
+          });
+        }
+        saveCards();
+        renderCopyView();
+        refreshTransferCodeBox();
+        closeModal("modalTransfer");
+        showToast(`✅ ${imported.length}件のカードを復元しました`);
+      }
+
+      function refreshTransferCodeBox() {
+        $("transferCodeOut").value = encodeTransferCode(cards);
+      }
+
+      /* ============================================================================
+         4. イベント結線＆初期化
+      ============================================================================ */
+      function bindEvents() {
+        // タイトル画面
+        document.querySelectorAll("[data-start-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => openMainScreen(btn.dataset.startTab));
+        });
+        $("btnTitleTransfer").addEventListener("click", () => {
+          refreshTransferCodeBox();
+          $("transferCodeIn").value = "";
+          openModal("modalTransfer");
+        });
+        $("btnTitleReload").addEventListener("click", forceReloadApp);
+        $("btnBackTitle").addEventListener("click", backToTitleScreen);
+
+        // ヘッダー
+        $("btnForceReload").addEventListener("click", forceReloadApp);
+        $("btnOpenTransfer").addEventListener("click", () => {
+          refreshTransferCodeBox();
+          $("transferCodeIn").value = "";
+          openModal("modalTransfer");
+        });
+
+        // メインタブ
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        // モーダル閉じ
+        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+        });
+        document.querySelectorAll(".modal-bg").forEach((bg) => {
+          bg.addEventListener("click", (e) => {
+            if (e.target === bg) bg.classList.add("hidden");
+          });
+        });
+        $("btnConfirmCancel").addEventListener("click", () => {
+          confirmCallback = null;
+          closeModal("modalConfirm");
+        });
+        $("btnConfirmOk").addEventListener("click", () => {
+          const fn = confirmCallback;
+          confirmCallback = null;
+          closeModal("modalConfirm");
+          if (fn) fn();
+        });
+
+        // タブ1：画像ツール
+        const dropZone = $("imgDropZone");
+        const fileInput = $("imgFileInput");
+        dropZone.addEventListener("click", () => fileInput.click());
+        dropZone.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fileInput.click();
+          }
+        });
+        fileInput.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) handleImageFile(f);
+          e.target.value = "";
+        });
+        dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dropZone.classList.add("dragover");
+        });
+        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("dragover");
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) handleImageFile(f);
+        });
+
+        // Ctrl+V 画像貼り付け（画像タブ表示中またはテキスト入力外）
+        window.addEventListener("paste", (e) => {
+          const items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          for (const item of items) {
+            if (item.type && item.type.startsWith("image/")) {
+              const f = item.getAsFile();
+              if (f) {
+                openMainScreen("image");
+                handleImageFile(f);
+                break;
+              }
+            }
+          }
+        });
+
+        $("imgWidthInput").addEventListener("input", () => {
+          const val = parseInt($("imgWidthInput").value, 10);
+          if (!Number.isFinite(val) || val < 1) return;
+          imgState.width = Math.min(MAX_IMG_DIM, val);
+          if (imgState.keepRatio && imgState.loadedImg) {
+            const base = getOrientedBaseDims();
+            imgState.height = Math.max(1, Math.min(MAX_IMG_DIM, Math.round((imgState.width * base.h) / base.w)));
+            $("imgHeightInput").value = String(imgState.height);
+          }
+          renderProcessedImage();
+        });
+
+        $("imgHeightInput").addEventListener("input", () => {
+          const val = parseInt($("imgHeightInput").value, 10);
+          if (!Number.isFinite(val) || val < 1) return;
+          imgState.height = Math.min(MAX_IMG_DIM, val);
+          if (imgState.keepRatio && imgState.loadedImg) {
+            const base = getOrientedBaseDims();
+            imgState.width = Math.max(1, Math.min(MAX_IMG_DIM, Math.round((imgState.height * base.w) / base.h)));
+            $("imgWidthInput").value = String(imgState.width);
+          }
+          renderProcessedImage();
+        });
+
+        $("imgKeepRatio").addEventListener("change", (e) => {
+          imgState.keepRatio = e.target.checked;
+        });
+
+        document.querySelectorAll("[data-scale]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!imgState.loadedImg) return;
+            const sc = parseFloat(btn.dataset.scale);
+            const base = getOrientedBaseDims();
+            imgState.width = Math.max(1, Math.round(base.w * sc));
+            imgState.height = Math.max(1, Math.round(base.h * sc));
+            syncImgControlUI();
+            renderProcessedImage();
+          });
+        });
+
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!imgState.loadedImg) return;
+            const [pw, ph] = btn.dataset.preset.split("x").map(Number);
+            imgState.keepRatio = false;
+            imgState.width = pw;
+            imgState.height = ph;
+            syncImgControlUI();
+            renderProcessedImage();
+          });
+        });
+
+        $("btnImgSquare").addEventListener("click", () => {
+          if (!imgState.loadedImg) return;
+          imgState.squareCrop = !imgState.squareCrop;
+          const base = getOrientedBaseDims();
+          imgState.width = base.w;
+          imgState.height = base.h;
+          syncImgControlUI();
+          renderProcessedImage();
+        });
+
+        $("btnImgRotate").addEventListener("click", () => {
+          if (!imgState.loadedImg) return;
+          imgState.rotateDeg = (imgState.rotateDeg + 90) % 360;
+          const oldW = imgState.width;
+          imgState.width = imgState.height;
+          imgState.height = oldW;
+          syncImgControlUI();
+          renderProcessedImage();
+        });
+
+        $("btnImgFlip").addEventListener("click", () => {
+          if (!imgState.loadedImg) return;
+          imgState.flipH = !imgState.flipH;
+          syncImgControlUI();
+          renderProcessedImage();
+        });
+
+        $("btnImgReset").addEventListener("click", () => resetImageEdits(true));
+
+        $("imgFormatSelect").addEventListener("change", (e) => {
+          imgState.outMime = e.target.value;
+          syncImgControlUI();
+          renderProcessedImage();
+        });
+
+        $("imgQualityRange").addEventListener("input", (e) => {
+          imgState.quality = Number(e.target.value);
+          $("imgQualityVal").textContent = `${imgState.quality}%`;
+          renderProcessedImage();
+        });
+
+        document.querySelectorAll("[data-img-bg]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            imgState.bgColor = btn.dataset.imgBg;
+            document.querySelectorAll("[data-img-bg]").forEach((b) => b.classList.toggle("active", b === btn));
+            $("imgBgColorPicker").value = imgState.bgColor;
+            renderProcessedImage();
+          });
+        });
+        $("imgBgColorPicker").addEventListener("input", (e) => {
+          imgState.bgColor = e.target.value;
+          document.querySelectorAll("[data-img-bg]").forEach((b) => b.classList.remove("active"));
+          renderProcessedImage();
+        });
+
+        $("btnImgDownload").addEventListener("click", () => {
+          if (!imgState.outBlob || !imgState.outUrl) return;
+          const ext = imgState.outMime === "image/png" ? "png" : (imgState.outMime === "image/webp" ? "webp" : "jpg");
+          const a = document.createElement("a");
+          a.href = imgState.outUrl;
+          a.download = `${imgState.fileName}_${imgState.width}x${imgState.height}.${ext}`;
+          a.click();
+          showToast("⬇️ 加工画像をダウンロードしました");
+        });
+
+        $("btnImgCopy").addEventListener("click", () => {
+          if (!imgState.outBlob) return;
+          copyImageBlobToClipboard(imgState.outBlob);
+        });
+
+        // タブ2：音声抽出
+        const audDrop = $("audDropZone");
+        const audInput = $("audFileInput");
+        audDrop.addEventListener("click", () => audInput.click());
+        audDrop.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            audInput.click();
+          }
+        });
+        audInput.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) handleAudioSourceFile(f);
+          e.target.value = "";
+        });
+        audDrop.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          audDrop.classList.add("dragover");
+        });
+        audDrop.addEventListener("dragleave", () => audDrop.classList.remove("dragover"));
+        audDrop.addEventListener("drop", (e) => {
+          e.preventDefault();
+          audDrop.classList.remove("dragover");
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) handleAudioSourceFile(f);
+        });
+        $("audChannelSelect").addEventListener("change", renderExtractedAudio);
+        $("audRateSelect").addEventListener("change", renderExtractedAudio);
+        $("btnAudDownload").addEventListener("click", () => {
+          if (!audState.outBlob || !audState.outUrl) return;
+          const a = document.createElement("a");
+          a.href = audState.outUrl;
+          a.download = `${audState.fileName}_audio.wav`;
+          a.click();
+          showToast("⬇️ WAV音声をダウンロードしました");
+        });
+
+        // タブ3：QRコード
+        $("qrTextInput").addEventListener("input", updateQrView);
+        $("qrSizeSelect").addEventListener("change", updateQrView);
+        $("qrEcSelect").addEventListener("change", updateQrView);
+        $("qrMarginRange").addEventListener("input", updateQrView);
+        $("qrFgColor").addEventListener("input", updateQrView);
+        $("qrBgColor").addEventListener("input", updateQrView);
+
+        $("btnQrSample").addEventListener("click", () => {
+          $("qrTextInput").value = "https://bio-labo.github.io/logica-launcher/";
+          updateQrView();
+        });
+        $("btnQrClear").addEventListener("click", () => {
+          $("qrTextInput").value = "";
+          updateQrView();
+        });
+
+        $("btnQrDlPng").addEventListener("click", () => {
+          if (!currentQrMatrix) return;
+          $("qrCanvas").toBlob((blob) => {
+            if (!blob) return;
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "snap-kit-qr.png";
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("⬇️ PNG形式で保存しました");
+          }, "image/png");
+        });
+
+        $("btnQrDlSvg").addEventListener("click", () => {
+          const svg = buildQrSvgString();
+          if (!svg) return;
+          const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "snap-kit-qr.svg";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("⬇️ SVG形式で保存しました");
+        });
+
+        $("btnQrCopy").addEventListener("click", () => {
+          if (!currentQrMatrix) return;
+          $("qrCanvas").toBlob((blob) => {
+            if (blob) copyImageBlobToClipboard(blob, $("qrCanvas"));
+          }, "image/png");
+        });
+
+        // タブ3：ワンタップコピー
+        $("btnAddCard").addEventListener("click", () => openCardModal(null));
+        $("copySearchInput").addEventListener("input", renderCopyView);
+        $("copySortSelect").addEventListener("change", renderCopyView);
+        $("cardBodyInput").addEventListener("input", (e) => {
+          $("cardBodyCount").textContent = `${Array.from(e.target.value).length} 文字`;
+        });
+        $("btnSaveCard").addEventListener("click", saveCardFromModal);
+
+        // 引き継ぎ＆JSON
+        $("btnCopyTransferCode").addEventListener("click", () => {
+          copyPlainText($("transferCodeOut").value, "🔑 引き継ぎコードをコピーしました");
+        });
+
+        $("btnImportCodeMerge").addEventListener("click", () => {
+          try {
+            const imported = decodeTransferCode($("transferCodeIn").value);
+            applyImportedCards(imported, "merge");
+          } catch (e) {
+            showToast("❌ " + e.message);
+          }
+        });
+
+        $("btnImportCodeReplace").addEventListener("click", () => {
+          try {
+            const imported = decodeTransferCode($("transferCodeIn").value);
+            openConfirm(
+              "カードを上書き復元しますか？",
+              `現在のカード（${cards.length}件）をすべて置き換えて、引き継ぎコードの${imported.length}件を復元します。`,
+              () => applyImportedCards(imported, "replace")
+            );
+          } catch (e) {
+            showToast("❌ " + e.message);
+          }
+        });
+
+        $("btnExportJson").addEventListener("click", () => {
+          const payload = {
+            app: "SNAP_KIT",
+            version: 1,
+            exportedAt: Date.now(),
+            cards
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const d = new Date();
+          const tag = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+          a.href = url;
+          a.download = `snap-kit-backup-${tag}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("💾 JSONファイルを書き出しました");
+        });
+
+        $("importJsonInput").addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = safeJsonParse(String(reader.result));
+              if (!parsed || parsed.app !== "SNAP_KIT" || !Array.isArray(parsed.cards)) {
+                throw new Error("SNAP KIT のバックアップJSONではありません。");
+              }
+              const imported = sanitizeCards(parsed.cards);
+              openConfirm(
+                "JSONから復元しますか？",
+                `現在のカード（${cards.length}件）を上書きして、バックアップの${imported.length}件を復元します。`,
+                () => applyImportedCards(imported, "replace")
+              );
+            } catch (err) {
+              showToast("❌ 復元失敗: " + err.message);
+            }
+          };
+          reader.readAsText(f);
+        });
+      }
+
+      loadCards();
+      bindEvents();
+      renderCopyView();
+      updateQrView();
+    })();
+  </script>
+</body>
+</html>
