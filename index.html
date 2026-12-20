@@ -711,6 +711,89 @@
       height: auto;
     }
 
+    .qr-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 3px solid #bae6fd;
+      box-shadow: 0 5px 0 #bae6fd;
+      border-radius: 18px;
+      padding: 6px;
+      margin-bottom: 16px;
+    }
+    .qr-mode-btn {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 0.92rem;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 10px;
+      min-height: 46px;
+      background: transparent;
+      color: var(--ink-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .qr-mode-btn.active {
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.28);
+    }
+
+    .qr-camera-box {
+      position: relative;
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #38bdf8;
+      margin-top: 12px;
+      aspect-ratio: 4 / 3;
+      max-height: 360px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-camera-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .qr-camera-guide {
+      position: absolute;
+      width: 64%;
+      max-width: 220px;
+      aspect-ratio: 1 / 1;
+      border: 3px solid rgba(56, 189, 248, 0.85);
+      border-radius: 18px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.35);
+      pointer-events: none;
+    }
+
+    .qr-result-box {
+      background: #f0f9ff;
+      border: 2.5px solid #38bdf8;
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .qr-result-text {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-all;
+      white-space: pre-wrap;
+      max-height: 180px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
     .color-inp {
       width: 48px;
       height: 44px;
@@ -1223,6 +1306,12 @@
 
     <!-- ==================== タブ3：QRコード ==================== -->
     <section id="panel-qr" class="tab-panel hidden">
+      <div class="qr-mode-tabs" role="tablist" aria-label="QR機能切り替え">
+        <button type="button" id="btnQrModeCreate" class="qr-mode-btn active" role="tab" aria-selected="true">✨ 作る（文字 ➔ QR）</button>
+        <button type="button" id="btnQrModeRead" class="qr-mode-btn" role="tab" aria-selected="false">📷 読む（QR ➔ リンク）</button>
+      </div>
+
+      <div id="qrCreateView">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">📱 QRコードを即生成</h2>
@@ -1311,6 +1400,52 @@
           </div>
         </div>
       </div>
+      </div><!-- /#qrCreateView -->
+
+      <div id="qrReadView" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">📷 QRコードを読み取る</h2>
+            <span class="pill-badge">🔒 端末内のみで解析</span>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <button type="button" id="btnQrCamStart" class="btn btn-sky" style="flex:1;">📷 カメラを起動して読み取る</button>
+            <button type="button" id="btnQrCamStop" class="btn btn-red hidden" style="flex:1;">⏹️ カメラを停止</button>
+          </div>
+
+          <div id="qrCamWrap" class="qr-camera-box hidden">
+            <video id="qrVideo" playsinline muted autoplay></video>
+            <div class="qr-camera-guide" aria-hidden="true"></div>
+          </div>
+
+          <div id="qrReadDropZone" class="drop-zone" tabindex="0" role="button" aria-label="QRコード画像を選択またはドロップ" style="margin-top:12px;">
+            <div class="drop-zone-ico">🖼️</div>
+            <div class="drop-zone-main">ここをタップしてQR画像を選択</div>
+            <div class="drop-zone-sub">スクショの貼り付け（Ctrl+V）・ドラッグ＆ドロップ対応</div>
+            <input type="file" id="qrReadFileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" class="hidden" />
+          </div>
+
+          <div id="qrReadErrorBox" class="notice notice-err hidden"></div>
+
+          <div id="qrReadResultBox" class="qr-result-box hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+              <span class="field-label" style="margin-bottom:0; color:#0369a1;">✅ 読み取り結果</span>
+              <span id="qrReadTypeBadge" class="pill-badge">テキスト</span>
+            </div>
+            <div id="qrReadResultText" class="qr-result-text"></div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a id="btnQrOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-emerald hidden" style="flex:1 1 160px;">🔗 リンクを開く</a>
+              <button type="button" id="btnQrResultCopy" class="btn btn-sky" style="flex:1 1 130px;">📋 コピー</button>
+              <button type="button" id="btnQrSaveToCards" class="btn btn-indigo" style="flex:1 1 160px;">📥 ワンタップコピーへ保存</button>
+            </div>
+            <div style="margin-top:8px;">
+              <button type="button" id="btnQrUseInCreate" class="btn btn-ghost btn-sm" style="width:100%;">✨ この内容でQRコードを作り直す</button>
+            </div>
+          </div>
+        </div>
+      </div><!-- /#qrReadView -->
     </section>
 
     <!-- ==================== タブ3：ワンタップコピー ==================== -->
@@ -1571,6 +1706,7 @@
       }
 
       function backToTitleScreen() {
+        stopQrCamera();
         $("screenMain").classList.add("hidden");
         $("screenTitle").classList.remove("hidden");
         window.scrollTo(0, 0);
@@ -1584,6 +1720,7 @@
       };
 
       function switchTab(tabName) {
+        if (tabName !== "qr") stopQrCamera();
         const lbl = $("headerModeLabel");
         if (lbl) lbl.textContent = MODE_LABELS[tabName] || "画像・音声・QR・ワンタップコピー";
         document.querySelectorAll(".tab-panel").forEach((panel) => {
@@ -2500,6 +2637,677 @@
       }
 
       /* ============================================================================
+         3B. QRコード読み取り（BarcodeDetector + ピュアJS QRデコーダー + カメラ）
+      ============================================================================ */
+      let qrMode = "create";
+      let qrCamStream = null;
+      let qrCamTimer = null;
+      let qrBarcodeDetector = null;
+      let lastDecodedQrText = "";
+
+      function setQrMode(mode) {
+        qrMode = mode === "read" ? "read" : "create";
+        $("btnQrModeCreate").classList.toggle("active", qrMode === "create");
+        $("btnQrModeRead").classList.toggle("active", qrMode === "read");
+        $("btnQrModeCreate").setAttribute("aria-selected", String(qrMode === "create"));
+        $("btnQrModeRead").setAttribute("aria-selected", String(qrMode === "read"));
+        $("qrCreateView").classList.toggle("hidden", qrMode !== "create");
+        $("qrReadView").classList.toggle("hidden");
+        if (qrMode !== "read") stopQrCamera();
+      }
+
+      function getSafeHttpUrl(text) {
+        const trimmed = String(text || "").trim();
+        if (!/^https?:\/\//i.test(trimmed)) return "";
+        try {
+          const u = new URL(trimmed);
+          if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+        } catch (_) {}
+        return "";
+      }
+
+      function showQrReadError(msg) {
+        const box = $("qrReadErrorBox");
+        if (!msg) {
+          box.classList.add("hidden");
+          box.textContent = "";
+          return;
+        }
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+
+      function showQrReadResult(text) {
+        showQrReadError("");
+        lastDecodedQrText = String(text || "");
+        $("qrReadResultText").textContent = lastDecodedQrText;
+        const safeUrl = getSafeHttpUrl(lastDecodedQrText);
+        const linkBtn = $("btnQrOpenLink");
+        const typeBadge = $("qrReadTypeBadge");
+        if (safeUrl) {
+          linkBtn.href = safeUrl;
+          linkBtn.classList.remove("hidden");
+          typeBadge.textContent = "🔗 URLリンク";
+        } else {
+          linkBtn.href = "#";
+          linkBtn.classList.add("hidden");
+          typeBadge.textContent = "📝 テキスト";
+        }
+        $("qrReadResultBox").classList.remove("hidden");
+      }
+
+      /* ピュアJS QRデコーダー（iOS Safari / Firefox / オフラインフォールバック用） */
+      const QR_EC_FROM_BITS = ["M", "L", "H", "Q"];
+      const QR_ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+
+      function gfDiv(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return GF_EXP[(GF_LOG[a] - GF_LOG[b] + 255) % 255];
+      }
+
+      function rsDecodeBlock(received, ecLen) {
+        const n = received.length;
+        const syn = new Array(ecLen).fill(0);
+        let hasErr = false;
+        for (let i = 0; i < ecLen; i++) {
+          let s = 0;
+          const x = GF_EXP[i];
+          for (let j = 0; j < n; j++) s = gfMul(s, x) ^ received[j];
+          syn[i] = s;
+          if (s !== 0) hasErr = true;
+        }
+        if (!hasErr) return received.slice(0, n - ecLen);
+
+        let errLoc = [1];
+        let oldLoc = [1];
+        let L = 0;
+        for (let k = 0; k < ecLen; k++) {
+          let delta = syn[k];
+          for (let j = 1; j < errLoc.length; j++) {
+            delta ^= gfMul(errLoc[j], syn[k - j]);
+          }
+          oldLoc.push(0);
+          if (delta !== 0) {
+            if (oldLoc.length > errLoc.length) {
+              const newLoc = oldLoc.map((v) => gfMul(v, delta));
+              oldLoc = errLoc.map((v) => gfDiv(v, delta));
+              errLoc = newLoc;
+              L = k + 1 - L;
+            }
+            const scale = errLoc.length < oldLoc.length ? oldLoc.length : errLoc.length;
+            const next = new Array(scale).fill(0);
+            for (let i = 0; i < errLoc.length; i++) next[i] ^= errLoc[i];
+            for (let i = 0; i < oldLoc.length; i++) next[i] ^= gfMul(oldLoc[i], delta);
+            errLoc = next;
+          }
+        }
+        const errPos = [];
+        for (let i = 0; i < n; i++) {
+          const x = GF_EXP[(255 - i) % 255];
+          let sum = 0;
+          let xp = 1;
+          for (let j = 0; j < errLoc.length; j++) {
+            sum ^= gfMul(errLoc[j], xp);
+            xp = gfMul(xp, x);
+          }
+          if (sum === 0) errPos.push(n - 1 - i);
+        }
+        if (errPos.length !== errLoc.length - 1) return null;
+
+        const out = received.slice();
+        const omega = new Array(ecLen).fill(0);
+        for (let i = 0; i < ecLen; i++) {
+          let v = 0;
+          for (let j = 0; j < errLoc.length && j <= i; j++) {
+            v ^= gfMul(syn[i - j], errLoc[j]);
+          }
+          omega[i] = v;
+        }
+        for (const pos of errPos) {
+          const xInv = GF_EXP[(255 - (n - 1 - pos)) % 255];
+          let num = 0;
+          let xp = 1;
+          for (let i = 0; i < omega.length; i++) {
+            num ^= gfMul(omega[i], xp);
+            xp = gfMul(xp, xInv);
+          }
+          let den = 0;
+          let xp2 = 1;
+          for (let i = 1; i < errLoc.length; i += 2) {
+            den ^= gfMul(errLoc[i], xp2);
+            xp2 = gfMul(xp2, gfMul(xInv, xInv));
+          }
+          if (den === 0) return null;
+          out[pos] ^= gfDiv(num, den);
+        }
+        return out.slice(0, n - ecLen);
+      }
+
+      function computeHomography(srcPts, dstPts) {
+        const A = [];
+        const b = [];
+        for (let i = 0; i < 4; i++) {
+          const [sx, sy] = srcPts[i];
+          const [dx, dy] = dstPts[i];
+          A.push([sx, sy, 1, 0, 0, 0, -dx * sx, -dx * sy]);
+          b.push(dx);
+          A.push([0, 0, 0, sx, sy, 1, -dy * sx, -dy * sy]);
+          b.push(dy);
+        }
+        const n = 8;
+        for (let i = 0; i < n; i++) {
+          let maxRow = i;
+          for (let r = i + 1; r < n; r++) {
+            if (Math.abs(A[r][i]) > Math.abs(A[maxRow][i])) maxRow = r;
+          }
+          [A[i], A[maxRow]] = [A[maxRow], A[i]];
+          [b[i], b[maxRow]] = [b[maxRow], b[i]];
+          const piv = A[i][i];
+          if (Math.abs(piv) < 1e-10) return null;
+          for (let c = i; c < n; c++) A[i][c] /= piv;
+          b[i] /= piv;
+          for (let r = 0; r < n; r++) {
+            if (r === i) continue;
+            const f = A[r][i];
+            for (let c = i; c < n; c++) A[r][c] -= f * A[i][c];
+            b[r] -= f * b[i];
+          }
+        }
+        return [b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7], 1];
+      }
+
+      function findFinderCenters(bin, w, h) {
+        const candidates = [];
+        const checkRatio = (c) => {
+          const tot = c[0] + c[1] + c[2] + c[3] + c[4];
+          if (tot < 7) return false;
+          const m = tot / 7;
+          const tol = m * 0.55;
+          return (
+            Math.abs(c[0] - m) < tol &&
+            Math.abs(c[1] - m) < tol &&
+            Math.abs(c[2] - 3 * m) < 3 * tol &&
+            Math.abs(c[3] - m) < tol &&
+            Math.abs(c[4] - m) < tol
+          );
+        };
+        const crossCheckV = (cx, cy, estMod) => {
+          const c = [0, 0, 0, 0, 0];
+          let y = cy;
+          while (y >= 0 && bin[y * w + cx]) { c[2]++; y--; }
+          if (y < 0) return null;
+          while (y >= 0 && !bin[y * w + cx]) { c[1]++; y--; }
+          if (y < 0) return null;
+          while (y >= 0 && bin[y * w + cx]) { c[0]++; y--; }
+          let y2 = cy + 1;
+          while (y2 < h && bin[y2 * w + cx]) { c[2]++; y2++; }
+          if (y2 >= h) return null;
+          while (y2 < h && !bin[y2 * w + cx]) { c[3]++; y2++; }
+          if (y2 >= h) return null;
+          while (y2 < h && bin[y2 * w + cx]) { c[4]++; y2++; }
+          if (!checkRatio(c)) return null;
+          const tot = c[0] + c[1] + c[2] + c[3] + c[4];
+          if (Math.abs(tot - estMod * 7) > estMod * 2.5) return null;
+          return y2 - c[4] - c[3] - c[2] / 2;
+        };
+
+        const step = h > 400 ? 2 : 1;
+        for (let y = 0; y < h; y += step) {
+          const counts = [0, 0, 0, 0, 0];
+          let st = 0;
+          for (let x = 0; x < w; x++) {
+            const dark = bin[y * w + x];
+            if (dark) {
+              if (st === 1 || st === 3) st++;
+              counts[st]++;
+            } else {
+              if (st === 0 || st === 2) {
+                st++;
+                counts[st]++;
+              } else if (st === 4) {
+                if (checkRatio(counts)) {
+                  const tot = counts[0] + counts[1] + counts[2] + counts[3] + counts[4];
+                  const mod = tot / 7;
+                  const cx = Math.round(x - counts[4] - counts[3] - counts[2] / 2);
+                  const cy = crossCheckV(cx, y, mod);
+                  if (cy !== null) {
+                    let merged = false;
+                    for (const p of candidates) {
+                      if (Math.hypot(p.x - cx, p.y - cy) < Math.max(8, mod * 2.5)) {
+                        p.x = (p.x * p.n + cx) / (p.n + 1);
+                        p.y = (p.y * p.n + cy) / (p.n + 1);
+                        p.m = (p.m * p.n + mod) / (p.n + 1);
+                        p.n++;
+                        merged = true;
+                        break;
+                      }
+                    }
+                    if (!merged) candidates.push({ x: cx, y: cy, m: mod, n: 1 });
+                  }
+                }
+                counts[0] = counts[2];
+                counts[1] = counts[3];
+                counts[2] = counts[4];
+                counts[3] = 1;
+                counts[4] = 0;
+                st = 3;
+              } else {
+                counts[st]++;
+              }
+            }
+          }
+        }
+        candidates.sort((a, b) => b.n - a.n);
+        return candidates;
+      }
+
+      function decodeMatrixBits(grid) {
+        const size = grid.length;
+        const version = (size - 17) / 4;
+        if (version < 1 || version > 20 || !Number.isInteger(version)) return null;
+
+        let fmt = 0;
+        for (let i = 0; i <= 5; i++) fmt = (fmt << 1) | grid[8][i];
+        fmt = (fmt << 1) | grid[8][7];
+        fmt = (fmt << 1) | grid[8][8];
+        fmt = (fmt << 1) | grid[7][8];
+        for (let i = 9; i < 15; i++) fmt = (fmt << 1) | grid[14 - i][8];
+
+        let bestDist = 99;
+        let bestFmt = -1;
+        for (let ec = 0; ec < 4; ec++) {
+          for (let m = 0; m < 8; m++) {
+            const data = (ec << 3) | m;
+            let rem = data << 10;
+            for (let i = 14; i >= 10; i--) {
+              if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+            }
+            const code = ((data << 10) | rem) ^ 0x5412;
+            let diff = fmt ^ code;
+            let dist = 0;
+            while (diff) { dist += diff & 1; diff >>>= 1; }
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestFmt = data;
+            }
+          }
+        }
+        if (bestDist > 3 || bestFmt < 0) return null;
+
+        const ecBits = (bestFmt >> 3) & 3;
+        const maskId = bestFmt & 7;
+        const ecKey = QR_EC_FROM_BITS[ecBits];
+        const spec = (QR_SPEC[ecKey] || [])[version];
+        if (!spec) return null;
+
+        const maskFns = [
+          (r, c) => (r + c) % 2 === 0,
+          (r, c) => r % 2 === 0,
+          (r, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+        const reserved = Array.from({ length: size }, () => new Uint8Array(size));
+        const markRect = (r0, c0, r1, c1) => {
+          for (let r = Math.max(0, r0); r <= Math.min(size - 1, r1); r++) {
+            for (let c = Math.max(0, c0); c <= Math.min(size - 1, c1); c++) reserved[r][c] = 1;
+          }
+        };
+        markRect(0, 0, 8, 8);
+        markRect(0, size - 8, 8, size - 1);
+        markRect(size - 8, 0, size - 1, 8);
+        for (let i = 0; i < size; i++) { reserved[6][i] = 1; reserved[i][6] = 1; }
+        const aligns = ALIGN_POS[version] || [];
+        for (const r of aligns) {
+          for (const c of aligns) {
+            if (!reserved[r][c]) markRect(r - 2, c - 2, r + 2, c + 2);
+          }
+        }
+        if (version >= 7) {
+          markRect(0, size - 11, 5, size - 9);
+          markRect(size - 11, 0, size - 9, 5);
+        }
+
+        const rawBits = [];
+        let dir = -1;
+        for (let c = size - 1; c > 0; c -= 2) {
+          if (c === 6) c--;
+          for (let step = 0; step < size; step++) {
+            const r = dir === -1 ? size - 1 - step : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const cc = c - dc;
+              if (!reserved[r][cc]) {
+                rawBits.push(grid[r][cc] ^ (maskFns[maskId](r, cc) ? 1 : 0));
+              }
+            }
+          }
+          dir = -dir;
+        }
+
+        const [totalData, ecPerBlock, g1Count, g1Len, g2Count, g2Len] = spec;
+        const totalCW = totalData + ecPerBlock * (g1Count + g2Count);
+        const allCW = [];
+        for (let i = 0; i < totalCW && i * 8 + 7 < rawBits.length; i++) {
+          let v = 0;
+          for (let b = 0; b < 8; b++) v = (v << 1) | rawBits[i * 8 + b];
+          allCW.push(v);
+        }
+        if (allCW.length < totalCW) return null;
+
+        const blockLens = [];
+        for (let i = 0; i < g1Count; i++) blockLens.push(g1Len);
+        for (let i = 0; i < g2Count; i++) blockLens.push(g2Len);
+        const blocks = blockLens.map(() => []);
+        const maxLen = Math.max(g1Len, g2Len);
+        let ptr = 0;
+        for (let i = 0; i < maxLen; i++) {
+          for (let b = 0; b < blockLens.length; b++) {
+            if (i < blockLens[b]) blocks[b].push(allCW[ptr++]);
+          }
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (let b = 0; b < blockLens.length; b++) blocks[b].push(allCW[ptr++]);
+        }
+
+        const dataBytes = [];
+        for (const blk of blocks) {
+          const decoded = rsDecodeBlock(blk, ecPerBlock);
+          if (!decoded) return null;
+          for (const v of decoded) dataBytes.push(v);
+        }
+
+        const bits = [];
+        for (const byte of dataBytes) {
+          for (let i = 7; i >= 0; i--) bits.push((byte >>> i) & 1);
+        }
+        let pos = 0;
+        const readBits = (n) => {
+          if (pos + n > bits.length) return -1;
+          let v = 0;
+          for (let i = 0; i < n; i++) v = (v << 1) | bits[pos++];
+          return v;
+        };
+
+        let result = "";
+        while (pos + 4 <= bits.length) {
+          const mode = readBits(4);
+          if (mode === 0) break;
+          if (mode === 7) {
+            const b1 = readBits(8);
+            if ((b1 & 0x80) === 0) continue;
+            if ((b1 & 0xc0) === 0x80) { readBits(8); continue; }
+            readBits(16);
+            continue;
+          }
+          if (mode === 1) {
+            const cLen = version <= 9 ? 10 : (version <= 26 ? 12 : 14);
+            const cnt = readBits(cLen);
+            if (cnt < 0) break;
+            for (let i = 0; i < Math.floor(cnt / 3); i++) {
+              const v = readBits(10);
+              if (v < 0) break;
+              result += String(v).padStart(3, "0");
+            }
+            const rem = cnt % 3;
+            if (rem === 2) result += String(readBits(7)).padStart(2, "0");
+            else if (rem === 1) result += String(readBits(4));
+          } else if (mode === 2) {
+            const cLen = version <= 9 ? 9 : (version <= 26 ? 11 : 13);
+            const cnt = readBits(cLen);
+            if (cnt < 0) break;
+            for (let i = 0; i < Math.floor(cnt / 2); i++) {
+              const v = readBits(11);
+              if (v < 0) break;
+              result += QR_ALNUM[Math.floor(v / 45)] + QR_ALNUM[v % 45];
+            }
+            if (cnt % 2 === 1) {
+              const v = readBits(6);
+              if (v >= 0 && v < QR_ALNUM.length) result += QR_ALNUM[v];
+            }
+          } else if (mode === 4) {
+            const cLen = version <= 9 ? 8 : 16;
+            const cnt = readBits(cLen);
+            if (cnt < 0) break;
+            const arr = new Uint8Array(cnt);
+            for (let i = 0; i < cnt; i++) {
+              const v = readBits(8);
+              if (v < 0) return result || null;
+              arr[i] = v;
+            }
+            result += new TextDecoder("utf-8", { fatal: false }).decode(arr);
+          } else if (mode === 8) {
+            const cLen = version <= 9 ? 8 : (version <= 26 ? 10 : 12);
+            const cnt = readBits(cLen);
+            if (cnt < 0) break;
+            const sjis = [];
+            for (let i = 0; i < cnt; i++) {
+              let v = readBits(13);
+              if (v < 0) break;
+              v = ((Math.floor(v / 0xc0) << 8) | (v % 0xc0)) + 0x8140;
+              if (v > 0x9fff) v += 0x4000;
+              sjis.push((v >> 8) & 0xff, v & 0xff);
+            }
+            try {
+              result += new TextDecoder("shift_jis").decode(new Uint8Array(sjis));
+            } catch (_) {
+              return null;
+            }
+          } else {
+            return null;
+          }
+        }
+        return result || null;
+      }
+
+      function decodeQrPureJs(canvas) {
+        const w = canvas.width;
+        const h = canvas.height;
+        if (w < 21 || h < 21) return null;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const rgba = ctx.getImageData(0, 0, w, h).data;
+        const gray = new Uint8Array(w * h);
+        const hist = new Uint32Array(256);
+        for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+          const g = (rgba[p] * 77 + rgba[p + 1] * 150 + rgba[p + 2] * 29) >> 8;
+          gray[i] = g;
+          hist[g]++;
+        }
+        // Otsuの2値化閾値（最大分散区間の中央を採用し、二峰性でも安定化）
+        let sum = 0;
+        for (let i = 0; i < 256; i++) sum += i * hist[i];
+        let sumB = 0, wB = 0, maxVar = -1, bestT1 = 128, bestT2 = 128;
+        const totalPx = gray.length;
+        for (let i = 0; i < 256; i++) {
+          wB += hist[i];
+          if (wB === 0) continue;
+          const wF = totalPx - wB;
+          if (wF === 0) break;
+          sumB += i * hist[i];
+          const mB = sumB / wB;
+          const mF = (sum - sumB) / wF;
+          const v = wB * wF * (mB - mF) * (mB - mF);
+          if (v > maxVar) {
+            maxVar = v;
+            bestT1 = i;
+            bestT2 = i;
+          } else if (v === maxVar) {
+            bestT2 = i;
+          }
+        }
+        const thresh = Math.round((bestT1 + bestT2) / 2) + 1;
+        const bin = new Uint8Array(totalPx);
+        for (let i = 0; i < totalPx; i++) bin[i] = gray[i] < thresh ? 1 : 0;
+
+        const centers = findFinderCenters(bin, w, h);
+        if (centers.length < 3) return null;
+
+        const p0 = centers[0], p1 = centers[1], p2 = centers[2];
+        const d01 = Math.hypot(p0.x - p1.x, p0.y - p1.y);
+        const d12 = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+        const d02 = Math.hypot(p0.x - p2.x, p0.y - p2.y);
+        let tl, tr, bl;
+        if (d12 >= d01 && d12 >= d02) { tl = p0; tr = p1; bl = p2; }
+        else if (d02 >= d01 && d02 >= d12) { tl = p1; tr = p0; bl = p2; }
+        else { tl = p2; tr = p0; bl = p1; }
+
+        const cross = (tr.x - tl.x) * (bl.y - tl.y) - (tr.y - tl.y) * (bl.x - tl.x);
+        if (cross < 0) [tr, bl] = [bl, tr];
+
+        const modAvg = (tl.m + tr.m + bl.m) / 3;
+        const distTop = Math.hypot(tr.x - tl.x, tr.y - tl.y);
+        const distLeft = Math.hypot(bl.x - tl.x, bl.y - tl.y);
+        const estDim = Math.round(((distTop + distLeft) / 2) / modAvg) + 7;
+        const baseVer = Math.max(1, Math.min(20, Math.round((estDim - 17) / 4)));
+        const tryVers = [baseVer, baseVer - 1, baseVer + 1].filter((v) => v >= 1 && v <= 20);
+
+        const br = { x: tr.x + bl.x - tl.x, y: tr.y + bl.y - tl.y };
+        for (const ver of tryVers) {
+          const size = ver * 4 + 17;
+          const H = computeHomography(
+            [[3.5, 3.5], [size - 3.5, 3.5], [3.5, size - 3.5], [size - 3.5, size - 3.5]],
+            [[tl.x, tl.y], [tr.x, tr.y], [bl.x, bl.y], [br.x, br.y]]
+          );
+          if (!H) continue;
+          const grid = Array.from({ length: size }, () => new Uint8Array(size));
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              const u = c + 0.5, v = r + 0.5;
+              const denom = H[6] * u + H[7] * v + H[8];
+              const px = Math.round((H[0] * u + H[1] * v + H[2]) / denom);
+              const py = Math.round((H[3] * u + H[4] * v + H[5]) / denom);
+              if (px >= 0 && px < w && py >= 0 && py < h) {
+                grid[r][c] = bin[py * w + px];
+              }
+            }
+          }
+          const decoded = decodeMatrixBits(grid);
+          if (decoded) return decoded;
+        }
+        return null;
+      }
+
+      async function decodeQrFromCanvas(canvas) {
+        if (typeof window.BarcodeDetector === "function") {
+          try {
+            if (!qrBarcodeDetector) {
+              qrBarcodeDetector = new BarcodeDetector({ formats: ["qr_code"] });
+            }
+            const codes = await qrBarcodeDetector.detect(canvas);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              return codes[0].rawValue;
+            }
+          } catch (_) {}
+        }
+        return decodeQrPureJs(canvas);
+      }
+
+      async function handleQrReadImageFile(file) {
+        showQrReadError("");
+        if (!file) return;
+        if (file.type && !file.type.startsWith("image/")) {
+          showQrReadError("画像ファイル（PNG / JPG / WebP 等）を選択してください。");
+          return;
+        }
+        const url = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = async () => {
+          try {
+            const maxSide = 1200;
+            const scale = Math.min(1, maxSide / Math.max(im.naturalWidth, im.naturalHeight));
+            const cv = document.createElement("canvas");
+            cv.width = Math.max(1, Math.round(im.naturalWidth * scale));
+            cv.height = Math.max(1, Math.round(im.naturalHeight * scale));
+            const ctx = cv.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.drawImage(im, 0, 0, cv.width, cv.height);
+            const text = await decodeQrFromCanvas(cv);
+            if (!text) {
+              showQrReadError("QRコードを読み取れませんでした。画像がぼやけているか、QRコード全体が写っていない可能性があります。");
+              return;
+            }
+            showQrReadResult(text);
+            showToast("✅ QRコードを読み取りました！");
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        };
+        im.onerror = () => {
+          URL.revokeObjectURL(url);
+          showQrReadError("画像を読み込めませんでした。");
+        };
+        im.src = url;
+      }
+
+      function stopQrCamera() {
+        if (qrCamTimer) {
+          clearTimeout(qrCamTimer);
+          qrCamTimer = null;
+        }
+        if (qrCamStream) {
+          try {
+            qrCamStream.getTracks().forEach((t) => t.stop());
+          } catch (_) {}
+          qrCamStream = null;
+        }
+        const video = $("qrVideo");
+        if (video) video.srcObject = null;
+        $("qrCamWrap")?.classList.add("hidden");
+        $("btnQrCamStart")?.classList.remove("hidden");
+        $("btnQrCamStop")?.classList.add("hidden");
+      }
+
+      async function startQrCamera() {
+        showQrReadError("");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showQrReadError("このブラウザ環境ではカメラを起動できません（HTTPS環境が必要です）。下の画像選択から読み取ってください。");
+          return;
+        }
+        try {
+          stopQrCamera();
+          qrCamStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } },
+            audio: false
+          });
+          const video = $("qrVideo");
+          video.srcObject = qrCamStream;
+          await video.play();
+
+          $("qrCamWrap").classList.remove("hidden");
+          $("btnQrCamStart").classList.add("hidden");
+          $("btnQrCamStop").classList.remove("hidden");
+
+          const scanCv = document.createElement("canvas");
+          const scanCtx = scanCv.getContext("2d", { willReadFrequently: true });
+
+          const scanLoop = async () => {
+            if (!qrCamStream) return;
+            if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+              const scale = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
+              scanCv.width = Math.round(video.videoWidth * scale);
+              scanCv.height = Math.round(video.videoHeight * scale);
+              scanCtx.drawImage(video, 0, 0, scanCv.width, scanCv.height);
+              const decoded = await decodeQrFromCanvas(scanCv);
+              if (decoded) {
+                stopQrCamera();
+                showQrReadResult(decoded);
+                showToast("✅ カメラからQRコードを読み取りました！");
+                return;
+              }
+            }
+            qrCamTimer = setTimeout(scanLoop, 180);
+          };
+          qrCamTimer = setTimeout(scanLoop, 250);
+        } catch (e) {
+          stopQrCamera();
+          showQrReadError("カメラを起動できませんでした（カメラ権限が拒否されたか、カメラが見つかりません）。画像選択や貼り付けからも読み取れます。");
+        }
+      }
+
+      /* ============================================================================
          3. タブ3：ワンタップコピー ＋ 引き継ぎコード ＋ JSONバックアップ
       ============================================================================ */
       /* ▼ Firebase クラウド同期設定 ▼ */
@@ -3248,7 +4056,7 @@
           if (f) handleImageFile(f);
         });
 
-        // Ctrl+V 画像貼り付け（画像タブ表示中またはテキスト入力外）
+        // Ctrl+V 画像貼り付け（QR読み取り中ならQR画像として、それ以外は画像ツールへ）
         window.addEventListener("paste", (e) => {
           const items = e.clipboardData && e.clipboardData.items;
           if (!items) return;
@@ -3256,12 +4064,21 @@
             if (item.type && item.type.startsWith("image/")) {
               const f = item.getAsFile();
               if (f) {
-                openMainScreen("image");
-                handleImageFile(f);
+                const inQrRead = !$("panel-qr").classList.contains("hidden") && !$("screenMain").classList.contains("hidden") && qrMode === "read";
+                if (inQrRead) {
+                  handleQrReadImageFile(f);
+                } else {
+                  openMainScreen("image");
+                  handleImageFile(f);
+                }
                 break;
               }
             }
           }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) stopQrCamera();
         });
 
         $("imgWidthInput").addEventListener("input", () => {
@@ -3472,6 +4289,72 @@
           $("qrCanvas").toBlob((blob) => {
             if (blob) copyImageBlobToClipboard(blob, $("qrCanvas"));
           }, "image/png");
+        });
+
+        // タブ3B：QR読み取り
+        $("btnQrModeCreate").addEventListener("click", () => setQrMode("create"));
+        $("btnQrModeRead").addEventListener("click", () => setQrMode("read"));
+        $("btnQrCamStart").addEventListener("click", startQrCamera);
+        $("btnQrCamStop").addEventListener("click", stopQrCamera);
+
+        const qrDrop = $("qrReadDropZone");
+        const qrFileIn = $("qrReadFileInput");
+        qrDrop.addEventListener("click", () => qrFileIn.click());
+        qrDrop.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            qrFileIn.click();
+          }
+        });
+        qrFileIn.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) handleQrReadImageFile(f);
+          e.target.value = "";
+        });
+        qrDrop.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          qrDrop.classList.add("dragover");
+        });
+        qrDrop.addEventListener("dragleave", () => qrDrop.classList.remove("dragover"));
+        qrDrop.addEventListener("drop", (e) => {
+          e.preventDefault();
+          qrDrop.classList.remove("dragover");
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) handleQrReadImageFile(f);
+        });
+
+        $("btnQrResultCopy").addEventListener("click", () => {
+          copyPlainText(lastDecodedQrText, "📋 読み取り内容をコピーしました");
+        });
+
+        $("btnQrSaveToCards").addEventListener("click", () => {
+          if (!lastDecodedQrText) return;
+          const safeUrl = getSafeHttpUrl(lastDecodedQrText);
+          let title = lastDecodedQrText.slice(0, 32);
+          if (safeUrl) {
+            try { title = new URL(safeUrl).hostname || "QRリンク"; } catch (_) {}
+          }
+          const now = Date.now();
+          cards.push({
+            id: makeId("card"),
+            title,
+            category: safeUrl ? "リンク" : "QR",
+            body: lastDecodedQrText.slice(0, 10000),
+            fav: false,
+            order: cards.length,
+            createdAt: now,
+            updatedAt: now
+          });
+          saveCards();
+          renderCopyView();
+          showToast("📥 ワンタップコピーに保存しました！");
+        });
+
+        $("btnQrUseInCreate").addEventListener("click", () => {
+          if (!lastDecodedQrText) return;
+          $("qrTextInput").value = lastDecodedQrText;
+          setQrMode("create");
+          updateQrView();
         });
 
         // タブ3：ワンタップコピー
