@@ -1026,6 +1026,57 @@
       .copy-search-row .select { flex: 1 1 100% !important; }
       .card { padding: 14px; }
     }
+
+    /* ===== 背景透過エディタ ===== */
+    .cutout-stage {
+      position: relative;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      overflow: auto;
+      max-height: 440px;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      margin-bottom: 12px;
+      touch-action: pan-x pan-y;
+    }
+    .cutout-stage.bg-checker {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+    .cutout-stage.bg-dark { background: #0f172a; }
+    .cutout-stage.bg-green { background: #15803d; }
+    .cutout-stage.bg-white { background: #ffffff; }
+    #cutoutCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      cursor: crosshair;
+      touch-action: none;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+    .cutout-stage.zoomed {
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+    .cutout-stage.zoomed #cutoutCanvas {
+      max-width: none;
+    }
+    .cutout-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -1042,7 +1093,7 @@
         <span class="title-menu-ico img">🖼️</span>
         <span>
           <span class="title-menu-main">画像ツール</span>
-          <span class="title-menu-sub">リサイズ・正方形切り抜き・回転反転・形式変換</span>
+          <span class="title-menu-sub">背景透過・リサイズ・正方形切り抜き・回転反転・形式変換</span>
         </span>
         <span class="title-menu-arrow">➔</span>
       </button>
@@ -1150,6 +1201,66 @@
               <div id="imgOutStat" class="stat-val">-</div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div id="imgCutoutCard" class="card hidden">
+        <div class="card-head">
+          <h2 class="card-title">✨ 背景透過（切り抜き）</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnCutoutUndo" class="btn btn-ghost btn-sm" disabled>↩ 1つ戻す</button>
+            <button type="button" id="btnCutoutReset" class="btn btn-ghost btn-sm">↺ 透過リセット</button>
+          </div>
+        </div>
+
+        <div class="cutout-row">
+          <button type="button" class="chip-btn active" data-cut-tool="wand">🪄 魔法の杖（背景クリック）</button>
+          <button type="button" class="chip-btn" data-cut-tool="color">🎯 同じ色すべて</button>
+          <button type="button" class="chip-btn" data-cut-tool="erase">🧽 消しゴム</button>
+          <button type="button" class="chip-btn" data-cut-tool="restore">🖌️ 修復ブラシ</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div id="cutoutTolWrap">
+            <label class="field-label" for="cutoutTolRange">色の判定の広さ（許容値）</label>
+            <div class="range-wrap">
+              <input type="range" id="cutoutTolRange" min="4" max="100" value="28" />
+              <span id="cutoutTolVal" class="range-val">28</span>
+            </div>
+          </div>
+          <div id="cutoutBrushWrap" class="hidden">
+            <label class="field-label" for="cutoutBrushRange">ブラシの太さ</label>
+            <div class="range-wrap">
+              <input type="range" id="cutoutBrushRange" min="4" max="80" value="24" />
+              <span id="cutoutBrushVal" class="range-val">24px</span>
+            </div>
+          </div>
+          <div>
+            <div class="field-label">フチ調整・自動処理</div>
+            <div class="chip-row">
+              <button type="button" id="btnCutoutFeather" class="chip-btn">✨ 白いフチをなじませる</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cutout-row">
+          <span class="field-label" style="margin-bottom:0;">プレビュー背景：</span>
+          <button type="button" class="chip-btn active" data-cut-bg="checker">🏁 透明</button>
+          <button type="button" class="chip-btn" data-cut-bg="dark">⬛ 黒</button>
+          <button type="button" class="chip-btn" data-cut-bg="green">🟩 緑</button>
+          <button type="button" class="chip-btn" data-cut-bg="white">⬜ 白</button>
+          <span class="field-label" style="margin-bottom:0; margin-left:auto;">拡大：</span>
+          <button type="button" class="chip-btn active" data-cut-zoom="1">1×（全体）</button>
+          <button type="button" class="chip-btn" data-cut-zoom="2">2×</button>
+          <button type="button" class="chip-btn" data-cut-zoom="3">3×</button>
+        </div>
+
+        <div id="cutoutStage" class="cutout-stage bg-checker">
+          <canvas id="cutoutCanvas" aria-label="背景透過編集キャンバス"></canvas>
+        </div>
+
+        <div style="font-size:0.76rem; font-weight:700; color:var(--muted); line-height:1.5;">
+          💡 <strong>きれいに消すコツ：</strong>「🪄 魔法の杖」で背景をタップ → 文字の中の閉じた穴は「🎯 同じ色すべて」またはもう一度タップ → 境界に白い線が残ったら「✨ 白いフチをなじませる」を押して、「⬛ 黒」背景でチェックすると完璧！（下のサイズ変更・PNG保存にもそのまま反映されます）
         </div>
       </div>
 
@@ -1811,8 +1922,10 @@
           imgState.origHeight = im.naturalHeight;
 
           resetImageEdits(false);
+          initCutoutFromImage(im);
           $("imgOrigPreview").src = url;
           $("imgWorkspace").classList.remove("hidden");
+          $("imgCutoutCard").classList.remove("hidden");
           $("imgControlsCard").classList.remove("hidden");
           renderProcessedImage();
           showToast("画像を読み込みました");
@@ -1888,7 +2001,8 @@
         sctx.translate(rotW / 2, rotH / 2);
         sctx.rotate((imgState.rotateDeg * Math.PI) / 180);
         if (imgState.flipH) sctx.scale(-1, 1);
-        sctx.drawImage(imgState.loadedImg, -imgState.origWidth / 2, -imgState.origHeight / 2);
+        const drawSrc = (cutState.canvas && cutState.edited) ? cutState.canvas : imgState.loadedImg;
+        sctx.drawImage(drawSrc, -imgState.origWidth / 2, -imgState.origHeight / 2, imgState.origWidth, imgState.origHeight);
         sctx.restore();
 
         // 2. 正方形切り抜きがあれば中央を抽出
@@ -1963,6 +2077,296 @@
         } catch (e) {
           showToast("画像コピーに失敗しました（HTTPS環境が必要な場合があります）");
         }
+      }
+
+      /* ============================================================================
+         1B. 画像ツール：背景透過エディタ
+      ============================================================================ */
+      const MAX_CUTOUT_DIM = 1600;
+      const MAX_CUTOUT_HIST = 15;
+      const cutState = {
+        canvas: null,
+        ctx: null,
+        origData: null,
+        w: 0,
+        h: 0,
+        tool: "wand",      // wand | color | erase | restore
+        tol: 28,
+        brushSize: 24,
+        zoom: 1,
+        edited: false,
+        drawing: false,
+        lastPt: null,
+        history: []
+      };
+
+      function initCutoutFromImage(im) {
+        const cv = $("cutoutCanvas");
+        const sc = Math.min(1, MAX_CUTOUT_DIM / Math.max(im.naturalWidth, im.naturalHeight));
+        const w = Math.max(1, Math.round(im.naturalWidth * sc));
+        const h = Math.max(1, Math.round(im.naturalHeight * sc));
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext("2d", { willReadFrequently: true });
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(im, 0, 0, w, h);
+
+        cutState.canvas = cv;
+        cutState.ctx = ctx;
+        cutState.w = w;
+        cutState.h = h;
+        cutState.origData = ctx.getImageData(0, 0, w, h);
+        cutState.edited = false;
+        cutState.history = [];
+        cutState.zoom = 1;
+        applyCutoutZoom();
+        syncCutoutUndoBtn();
+      }
+
+      function syncCutoutUndoBtn() {
+        $("btnCutoutUndo").disabled = cutState.history.length === 0;
+      }
+
+      function pushCutoutHistory() {
+        if (!cutState.ctx) return;
+        try {
+          const snap = cutState.ctx.getImageData(0, 0, cutState.w, cutState.h);
+          cutState.history.push(snap);
+          if (cutState.history.length > MAX_CUTOUT_HIST) cutState.history.shift();
+          syncCutoutUndoBtn();
+        } catch (_) {}
+      }
+
+      function undoCutout() {
+        if (!cutState.ctx || !cutState.history.length) return;
+        const snap = cutState.history.pop();
+        cutState.ctx.putImageData(snap, 0, 0);
+        cutState.edited = cutState.history.length > 0;
+        syncCutoutUndoBtn();
+        renderProcessedImage();
+        showToast("↩ 1つ前の状態に戻しました");
+      }
+
+      function resetCutout() {
+        if (!cutState.ctx || !cutState.origData) return;
+        pushCutoutHistory();
+        cutState.ctx.putImageData(cutState.origData, 0, 0);
+        cutState.edited = false;
+        syncCutoutUndoBtn();
+        renderProcessedImage();
+        showToast("↺ 背景透過をリセットしました");
+      }
+
+      function applyCutoutZoom() {
+        const cv = $("cutoutCanvas");
+        const stage = $("cutoutStage");
+        if (!cv || !cutState.w) return;
+        if (cutState.zoom <= 1) {
+          stage.classList.remove("zoomed");
+          cv.style.width = "";
+          cv.style.height = "";
+        } else {
+          stage.classList.add("zoomed");
+          const baseW = Math.min(cutState.w, Math.max(260, stage.clientWidth - 24));
+          cv.style.width = `${Math.round(baseW * cutState.zoom)}px`;
+          cv.style.height = "auto";
+        }
+        document.querySelectorAll("[data-cut-zoom]").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.cutZoom) === cutState.zoom);
+        });
+      }
+
+      function getCutoutPoint(e) {
+        const rect = cutState.canvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(cutState.w - 1, Math.floor(((e.clientX - rect.left) / rect.width) * cutState.w)));
+        const y = Math.max(0, Math.min(cutState.h - 1, Math.floor(((e.clientY - rect.top) / rect.height) * cutState.h)));
+        return { x, y };
+      }
+
+      function applyMagicWand(px, py) {
+        const { w, h, ctx, tol } = cutState;
+        const img = ctx.getImageData(0, 0, w, h);
+        const d = img.data;
+        const startIdx = (py * w + px) * 4;
+        if (d[startIdx + 3] < 12) {
+          showToast("そこはすでに透明な部分です");
+          return;
+        }
+        pushCutoutHistory();
+
+        const sr = d[startIdx], sg = d[startIdx + 1], sb = d[startIdx + 2];
+        const maxDist = tol * 2.6;
+        const maxDistSq = maxDist * maxDist;
+        const softDistSq = (maxDist * 1.25) * (maxDist * 1.25);
+
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0, tail = 0;
+        const sPos = py * w + px;
+        queue[tail++] = sPos;
+        visited[sPos] = 1;
+
+        let erased = 0;
+        while (head < tail) {
+          const p = queue[head++];
+          const o = p * 4;
+          const a = d[o + 3];
+          if (a < 12) continue;
+
+          const dr = d[o] - sr, dg = d[o + 1] - sg, db = d[o + 2] - sb;
+          const distSq = dr * dr + dg * dg + db * db;
+          if (distSq > maxDistSq) continue;
+
+          d[o + 3] = 0;
+          erased++;
+
+          const x = p % w;
+          const y = (p - x) / w;
+          if (x > 0 && !visited[p - 1]) { visited[p - 1] = 1; queue[tail++] = p - 1; }
+          if (x + 1 < w && !visited[p + 1]) { visited[p + 1] = 1; queue[tail++] = p + 1; }
+          if (y > 0 && !visited[p - w]) { visited[p - w] = 1; queue[tail++] = p - w; }
+          if (y + 1 < h && !visited[p + w]) { visited[p + w] = 1; queue[tail++] = p + w; }
+        }
+
+        // 境界の1pxだけ色差に応じて少し半透明にしてギザギザを軽減
+        for (let i = 0; i < w * h; i++) {
+          if (d[i * 4 + 3] === 0) continue;
+          const x = i % w;
+          const y = (i - x) / w;
+          const adjZero =
+            (x > 0 && d[(i - 1) * 4 + 3] === 0) ||
+            (x + 1 < w && d[(i + 1) * 4 + 3] === 0) ||
+            (y > 0 && d[(i - w) * 4 + 3] === 0) ||
+            (y + 1 < h && d[(i + w) * 4 + 3] === 0);
+          if (!adjZero) continue;
+          const o = i * 4;
+          const dr = d[o] - sr, dg = d[o + 1] - sg, db = d[o + 2] - sb;
+          const distSq = dr * dr + dg * dg + db * db;
+          if (distSq <= softDistSq) {
+            d[o + 3] = Math.round(d[o + 3] * 0.45);
+          }
+        }
+
+        ctx.putImageData(img, 0, 0);
+        cutState.edited = true;
+        renderProcessedImage();
+        showToast(`🪄 背景を透過しました（${erased.toLocaleString()}px）`);
+      }
+
+      function applyGlobalColorErase(px, py) {
+        const { w, h, ctx, tol } = cutState;
+        const img = ctx.getImageData(0, 0, w, h);
+        const d = img.data;
+        const startIdx = (py * w + px) * 4;
+        if (d[startIdx + 3] < 12) {
+          showToast("そこはすでに透明な部分です");
+          return;
+        }
+        pushCutoutHistory();
+
+        const sr = d[startIdx], sg = d[startIdx + 1], sb = d[startIdx + 2];
+        const maxDist = tol * 2.4;
+        const maxDistSq = maxDist * maxDist;
+        let erased = 0;
+
+        for (let i = 0; i < w * h; i++) {
+          const o = i * 4;
+          if (d[o + 3] < 12) continue;
+          const dr = d[o] - sr, dg = d[o + 1] - sg, db = d[o + 2] - sb;
+          if (dr * dr + dg * dg + db * db <= maxDistSq) {
+            d[o + 3] = 0;
+            erased++;
+          }
+        }
+
+        ctx.putImageData(img, 0, 0);
+        cutState.edited = true;
+        renderProcessedImage();
+        showToast(`🎯 同じ色をまとめて透過しました（${erased.toLocaleString()}px）`);
+      }
+
+      function applyEdgeDeFringe() {
+        if (!cutState.ctx) return;
+        const { w, h, ctx } = cutState;
+        const img = ctx.getImageData(0, 0, w, h);
+        const d = img.data;
+        const alphaCopy = new Uint8Array(w * h);
+        for (let i = 0; i < w * h; i++) alphaCopy[i] = d[i * 4 + 3];
+
+        let changed = 0;
+        pushCutoutHistory();
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = y * w + x;
+            const a = alphaCopy[i];
+            if (a < 10) continue;
+            const nearTrans =
+              (x > 0 && alphaCopy[i - 1] < 25) ||
+              (x + 1 < w && alphaCopy[i + 1] < 25) ||
+              (y > 0 && alphaCopy[i - w] < 25) ||
+              (y + 1 < h && alphaCopy[i + w] < 25);
+            if (!nearTrans) continue;
+            const o = i * 4;
+            const lum = (d[o] + d[o + 1] + d[o + 2]) / 3;
+            d[o + 3] = lum > 200 ? Math.round(a * 0.2) : Math.round(a * 0.5);
+            changed++;
+          }
+        }
+        if (!changed) {
+          cutState.history.pop();
+          syncCutoutUndoBtn();
+          showToast("先に背景を透過してから使ってください");
+          return;
+        }
+        ctx.putImageData(img, 0, 0);
+        cutState.edited = true;
+        renderProcessedImage();
+        showToast("✨ 境界の白いフチをなじませました");
+      }
+
+      function paintBrushSegment(p1, p2, restore) {
+        const { w, h, ctx, origData, brushSize } = cutState;
+        const radius = Math.max(2, Math.round((brushSize / 2) * (w / Math.max(260, cutState.canvas.clientWidth || w))));
+        const minX = Math.max(0, Math.min(p1.x, p2.x) - radius - 1);
+        const maxX = Math.min(w - 1, Math.max(p1.x, p2.x) + radius + 1);
+        const minY = Math.max(0, Math.min(p1.y, p2.y) - radius - 1);
+        const maxY = Math.min(h - 1, Math.max(p1.y, p2.y) + radius + 1);
+        const bw = maxX - minX + 1;
+        const bh = maxY - minY + 1;
+        if (bw < 1 || bh < 1) return;
+
+        const img = ctx.getImageData(minX, minY, bw, bh);
+        const d = img.data;
+        const orig = origData.data;
+        const rSq = radius * radius;
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const lenSq = dx * dx + dy * dy;
+
+        for (let yy = 0; yy < bh; yy++) {
+          const gy = minY + yy;
+          for (let xx = 0; xx < bw; xx++) {
+            const gx = minX + xx;
+            let t = lenSq === 0 ? 0 : ((gx - p1.x) * dx + (gy - p1.y) * dy) / lenSq;
+            t = Math.max(0, Math.min(1, t));
+            const cx = p1.x + t * dx;
+            const cy = p1.y + t * dy;
+            if ((gx - cx) * (gx - cx) + (gy - cy) * (gy - cy) <= rSq) {
+              const o = (yy * bw + xx) * 4;
+              if (restore) {
+                const go = (gy * w + gx) * 4;
+                d[o] = orig[go];
+                d[o + 1] = orig[go + 1];
+                d[o + 2] = orig[go + 2];
+                d[o + 3] = orig[go + 3];
+              } else {
+                d[o + 3] = 0;
+              }
+            }
+          }
+        }
+        ctx.putImageData(img, minX, minY);
+        cutState.edited = true;
       }
 
       /* ============================================================================
@@ -4202,6 +4606,84 @@
           if (!imgState.outBlob) return;
           copyImageBlobToClipboard(imgState.outBlob);
         });
+
+        // タブ1B：背景透過エディタ
+        document.querySelectorAll("[data-cut-tool]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            cutState.tool = btn.dataset.cutTool;
+            document.querySelectorAll("[data-cut-tool]").forEach((b) => b.classList.toggle("active", b === btn));
+            const isBrush = cutState.tool === "erase" || cutState.tool === "restore";
+            $("cutoutTolWrap").classList.toggle("hidden", isBrush);
+            $("cutoutBrushWrap").classList.toggle("hidden", !isBrush);
+          });
+        });
+
+        $("cutoutTolRange").addEventListener("input", (e) => {
+          cutState.tol = Number(e.target.value);
+          $("cutoutTolVal").textContent = String(cutState.tol);
+        });
+
+        $("cutoutBrushRange").addEventListener("input", (e) => {
+          cutState.brushSize = Number(e.target.value);
+          $("cutoutBrushVal").textContent = `${cutState.brushSize}px`;
+        });
+
+        document.querySelectorAll("[data-cut-bg]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const bg = btn.dataset.cutBg;
+            const stage = $("cutoutStage");
+            stage.classList.remove("bg-checker", "bg-dark", "bg-green", "bg-white");
+            stage.classList.add(`bg-${bg}`);
+            document.querySelectorAll("[data-cut-bg]").forEach((b) => b.classList.toggle("active", b === btn));
+          });
+        });
+
+        document.querySelectorAll("[data-cut-zoom]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            cutState.zoom = Number(btn.dataset.cutZoom) || 1;
+            applyCutoutZoom();
+          });
+        });
+
+        $("btnCutoutUndo").addEventListener("click", undoCutout);
+        $("btnCutoutReset").addEventListener("click", resetCutout);
+        $("btnCutoutFeather").addEventListener("click", applyEdgeDeFringe);
+
+        const cutCv = $("cutoutCanvas");
+        cutCv.addEventListener("pointerdown", (e) => {
+          if (!cutState.canvas) return;
+          e.preventDefault();
+          const pt = getCutoutPoint(e);
+          if (cutState.tool === "wand") {
+            applyMagicWand(pt.x, pt.y);
+            return;
+          }
+          if (cutState.tool === "color") {
+            applyGlobalColorErase(pt.x, pt.y);
+            return;
+          }
+          pushCutoutHistory();
+          cutState.drawing = true;
+          cutState.lastPt = pt;
+          try { cutCv.setPointerCapture(e.pointerId); } catch (_) {}
+          paintBrushSegment(pt, pt, cutState.tool === "restore");
+        });
+
+        cutCv.addEventListener("pointermove", (e) => {
+          if (!cutState.drawing) return;
+          const pt = getCutoutPoint(e);
+          paintBrushSegment(cutState.lastPt || pt, pt, cutState.tool === "restore");
+          cutState.lastPt = pt;
+        });
+
+        const endCutBrush = () => {
+          if (!cutState.drawing) return;
+          cutState.drawing = false;
+          cutState.lastPt = null;
+          renderProcessedImage();
+        };
+        cutCv.addEventListener("pointerup", endCutBrush);
+        cutCv.addEventListener("pointercancel", endCutBrush);
 
         // タブ2：音声抽出
         const audDrop = $("audDropZone");
